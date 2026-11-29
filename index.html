@@ -5663,6 +5663,14 @@ function initVipFeatures(){
               <summary style="cursor:pointer;font-size:16px;color:var(--main-color);font-weight:bold;">点击展开查看全部更新记录</summary>
               <div class="changelog-content" style="margin-top:12px;font-size:15px;line-height:1.7;color:#eee;max-height:320px;overflow-y:auto;padding-right:6px;">
                 <div class="log-item">
+                  <p style="color:#ff8c42;margin:4px 0;">V3.2.0 | 2026-11-29（暂停更新公告）</p>
+                  <ul style="padding-left:20px;margin:6px 0 14px;">
+                    <li>📢 因办理域名备案与公司主体登记，<b>暂停功能更新</b>，恢复时间另行公告</li>
+                    <li>✅ 现有功能全部照常：计时、登录、云同步、积分/硬币、背景音乐、眼保健操</li>
+                    <li>🛠️ 暂停期间仅修复影响使用的严重故障，不再上线新功能</li>
+                  </ul>
+                </div>
+                <div class="log-item">
                   <p style="color:#ff00e6;margin:4px 0;">V3.1.0 | 2026-10-11（商业化更新）</p>
                   <ul style="padding-left:20px;margin:6px 0 14px;">
                     <li>💠 SVIP 新增<b>十级成长体系</b>：逐级解锁专属权益，可用积分升级，头像区显示 SVIP 等级角标</li>
@@ -5954,6 +5962,26 @@ function initVipFeatures(){
             <button id="shareDownloadBtn">下载图片</button>
             <button data-close="vipShareModal">关闭</button>
         </div>
+    </div>
+</div>
+
+<!-- 暂停更新公告（发布中） -->
+<div class="modal-mask hidden" id="startupNoticeModal" style="z-index:99997;">
+    <div class="modal-box startup-notice-box">
+        <div class="startup-notice-banner">📢 暂停更新公告</div>
+        <div class="startup-notice-body">
+            <p class="startup-notice-lead">为办理<strong>域名备案与公司主体登记</strong>，计时器 Pro 将<strong>暂停功能更新</strong>。</p>
+            <ul class="startup-notice-list">
+                <li>✅ 现有功能全部照常使用，不受影响</li>
+                <li>🧭 计时、登录、云同步、积分/硬币、背景音乐、眼保健操均正常</li>
+                <li>🛠️ 暂停期间不再上线新功能，仅修复影响使用的严重故障</li>
+                <li>📅 恢复更新时间另行公告</li>
+            </ul>
+            <p class="startup-notice-ok">你的数据与账号权益不会变化，请放心继续使用。</p>
+            <p class="startup-notice-tip">感谢每一位还在用它的你。</p>
+            <label class="startup-notice-hide"><input type="checkbox" id="noticeNoRemind"> 不再提醒我</label>
+        </div>
+        <button id="noticeCloseBtn" style="background:linear-gradient(135deg,#ff4d4f,#ff8c42);color:#fff;border:none;border-radius:0 0 12px 12px;cursor:pointer;">我知道了</button>
     </div>
 </div>
 
@@ -7376,6 +7404,26 @@ window.addEventListener('load',function(){
   },60000);
 });
 </script>
+<script>
+/* ===== 暂停更新公告 ===== */
+(function(){
+    var KEY = 'notice_paused_20261129';
+    var modal = document.getElementById('startupNoticeModal');
+    if(!modal) return;
+    try{ if(localStorage.getItem(KEY) === '1') return; }catch(e){}
+    setTimeout(function(){
+        modal.classList.remove('hidden');
+    }, 900);
+    document.getElementById('noticeCloseBtn').onclick = function(){
+        var noRemind = document.getElementById('noticeNoRemind');
+        if(noRemind && noRemind.checked){
+            try{ localStorage.setItem(KEY, '1'); }catch(e){}
+        }
+        modal.classList.add('hidden');
+    };
+})();
+</script>
+
 <script>
 /* ===== 计时器Pro 手机版增强：防锁屏 · 标题倒计时 · 全屏 · 振动 · PWA ===== */
 (function(){
