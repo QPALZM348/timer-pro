@@ -745,9 +745,9 @@ body.svip-eff-particle #svipStarCanvas{display:block;}
 }
 
 /* ===== 启动公告弹窗 ===== */
-.startup-notice-box{max-width:440px !important;text-align:left;}
+.startup-notice-box{max-width:440px !important;text-align:left;padding:0 !important;overflow:hidden;}
 .startup-notice-banner{background:linear-gradient(135deg,#ff4d4f,#ff8c42);color:#fff;font-size:17px;font-weight:700;padding:14px 18px;border-radius:12px 12px 0 0;letter-spacing:.5px;}
-.startup-notice-body{padding:16px 20px;display:block !important;max-height:none !important;overflow:visible !important;}
+.startup-notice-body{padding:16px 20px;display:block !important;max-height:calc(85vh - 104px);overflow-y:auto !important;}
 .startup-notice-lead{margin:0 0 10px;font-size:14px;color:rgba(255,255,255,.9);}
 .startup-notice-lead strong{color:#ff8c42;}
 .startup-notice-list{list-style:none;padding:0;margin:0 0 12px;}
@@ -756,7 +756,7 @@ body.svip-eff-particle #svipStarCanvas{display:block;}
 .startup-notice-tip{font-size:12px;color:rgba(255,255,255,.55);margin:0 0 12px;}
 .startup-notice-hide{display:flex;align-items:center;gap:6px;font-size:13px;color:rgba(255,255,255,.7);cursor:pointer;}
 .startup-notice-hide input{width:16px;height:16px;accent-color:#6a11cb;}
-#noticeCloseBtn{width:100%;padding:12px;font-size:15px;font-weight:600;}
+#noticeCloseBtn{width:100%;padding:13px;font-size:15px;font-weight:600;border:none;border-radius:0;margin:0;}
 .fb-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;
     position:sticky;top:0;background:#2c2f48;padding:8px 0;z-index:2;}
 .fb-toolbar .fb-count{font-size:13px;color:rgba(255,255,255,0.7);margin-right:auto;}
@@ -4719,7 +4719,7 @@ function initVipFeatures(){
     // 正式上线时把 testMode 改为 false，并把自己的 version.json 地址填到 remoteUrl。
     window.UPDATE_CFG = {
         testMode: false,
-        current: '3.1.0',
+        current: '3.2.0',
         timeout: 8000,
         remoteUrl: '',
         TEST_URL: ''
@@ -4770,10 +4770,10 @@ function initVipFeatures(){
         if (btnText) { btnText.textContent = '🔄 正在检测…'; }
         console.log('[检查更新] 开始检测…');
         setTimeout(function () {
-            if (btnText) { btnText.textContent = '✅ 已是最新 V3.1.0'; }
-            console.log('[检查更新] 已是最新版本 V3.1.0');
+            if (btnText) { btnText.textContent = '✅ 已是最新 V3.2.0'; }
+            console.log('[检查更新] 已是最新版本 V3.2.0');
             if (typeof aboutAlert === 'function') {
-                aboutAlert('✅ 检查更新完成\n\n当前版本：计时器 Pro V3.1.0\n已是最新版本，无需更新。');
+                aboutAlert('✅ 检查更新完成\n\n当前版本：计时器 Pro V3.2.0\n已是最新版本，无需更新。');
             }
             setTimeout(function(){ if(btnText) btnText.textContent='检查更新'; }, 3000);
         }, 600);
@@ -5228,7 +5228,7 @@ function initVipFeatures(){
     <!-- 设置页 -->
     <div class="box" id="setting">
         <div class="setting-container">
-            <div class="current-version" id="versionText">当前版本：计时器 Pro V3.1.0</div>
+            <div class="current-version" id="versionText">当前版本：计时器 Pro V3.2.0</div>
             <div class="dev-tip" id="clickTip"></div>
 
                                     <!-- ===== 全设置·子标签（默认空白，点击才显示） ===== -->
@@ -6555,7 +6555,7 @@ function initVipFeatures(){
         <div style="text-align:center;">
             <img src="icon-192.png?cb=20261030" alt="计时器 Pro Logo" style="width:72px;height:72px;border-radius:18px;box-shadow:0 4px 16px rgba(124,108,255,0.4);margin-bottom:6px;">
             <div class="about-appname">计时器 Pro</div>
-            <div class="about-version">版本 V3.1.0 · 构建 2026.10.11</div>
+            <div class="about-version">版本 V3.2.0 · 构建 2026.11.29</div>
         </div>
         <div class="about-scroll">
         <div class="about-desc">
@@ -6843,7 +6843,7 @@ function initVipFeatures(){
             type: typeEl ? typeEl.value : '其他',
             content: content,
             email: (emailEl && emailEl.value || '').trim(),
-            version: '3.1.0',
+            version: '3.2.0',
             time: new Date().toLocaleString('zh-CN', { hour12:false })
         };
         var list = getFeedbacks();
@@ -7219,7 +7219,7 @@ function initVipFeatures(){
             meta: {
                 generatedAt: new Date().toLocaleString(),
                 app: '计时器 Pro',
-                version: '3.1.0',
+                version: '3.2.0',
                 total: list.length,
                 processedCount: (function(){ var n=0; list.forEach(function(fb){ if(processed.has(fb.id)) n++; }); return n; })(),
                 webhook: WEBHOOK_CFG && WEBHOOK_CFG.enabled() ? (WEBHOOK_CFG.url || '已开启') : '未开启（本地模式）'
@@ -7261,7 +7261,7 @@ function initVipFeatures(){
         var output = {
             meta: {
                 应用: '计时器 Pro',
-                当前版本: '3.1.0',
+                当前版本: '3.2.0',
                 生成时间: new Date().toLocaleString(),
                 反馈总数: list.length,
                 已处理: (function(){ var n=0; list.forEach(function(fb){ if(processedSet.has(fb.id)) n++; }); return n; })()
