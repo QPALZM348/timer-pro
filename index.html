@@ -6065,6 +6065,7 @@ function initVipFeatures(){
         </div>
         <div style="text-align:center;margin-bottom:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
             <button id="coinToPointsBtn" type="button" style="border:1px solid rgba(126,200,255,.5);background:rgba(126,200,255,.14);color:#7ec8ff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;">🪙 硬币换积分</button>
+            <button id="pointsToCoinBtn" type="button" style="border:1px solid rgba(255,215,0,.5);background:rgba(255,215,0,.14);color:#ffd700;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;">💰 积分换硬币</button>
             <button id="openPointsRedeem" type="button" style="border:1px solid rgba(255,215,0,.5);background:rgba(255,215,0,.12);color:#ffd700;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;">🎁 输入积分兑换码</button>
         </div>
         <div id="shopItems" style="max-height:350px;overflow-y:auto;margin-bottom:16px;"></div>
@@ -6096,6 +6097,21 @@ function initVipFeatures(){
  function closeM(){modal.classList.add('hidden');}
  document.getElementById('pointsRedeemCancel').addEventListener('click',closeM);
  modal.addEventListener('click',function(e){if(e.target===modal)closeM();});
+ document.getElementById('pointsToCoinBtn').addEventListener('click',function(){
+   var p=window.getPoints?window.getPoints():0;
+   if(p<10){alert('积分不足，至少 10 积分才能换 1 枚硬币');return;}
+   var inp=prompt('要换几枚硬币？（10 积分 = 1 枚）\n当前积分：'+p,'1');
+   if(inp===null)return;
+   var n=parseFloat(inp);
+   if(!isFinite(n)||n<=0){alert('请输入大于 0 的数字');return;}
+   n=Math.round(n*100)/100;
+   var cost=Math.round(n*10);
+   if(cost<10){alert('一次至少兑换 1 枚硬币（10 积分）');return;}
+   if(cost>p){alert('积分不够，需要 '+cost+' 积分，当前只有 '+p);return;}
+   if(!window.spendPoints(cost)){alert('兑换失败');return;}
+   if(window.addCoins)window.addCoins(n);
+   alert('💰 兑换成功：'+cost+' 积分 → '+n+' 枚硬币');
+ });
  document.getElementById('coinToPointsBtn').addEventListener('click',function(){
    var c=window.getCoins?window.getCoins():0;
    if(c<=0){alert('还没有硬币，去看公益广告攒一些吧（每条 0.5 枚）');return;}
