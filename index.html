@@ -7427,16 +7427,72 @@ window.addEventListener('load',function(){
     var modal = document.getElementById('startupNoticeModal');
     if(!modal) return;
     try{ if(localStorage.getItem(KEY) === '1') return; }catch(e){}
+
+    var NOTICE_TEXT = '暂停更新公告。为办理域名备案与公司主体登记，计时器 Pro 将暂停功能更新。'
+        + '现有功能全部照常使用，不受影响：计时、登录、云同步、积分和硬币、背景音乐、眼保健操均正常。'
+        + '暂停期间不再上线新功能，仅修复影响使用的严重故障。恢复更新时间另行公告。'
+        + '你的数据与账号权益不会变化，请放心继续使用。感谢每一位还在用它的你。';
+
+    function stopNoticeVoice(){
+        try{
+            if('speechSynthesis' in window){
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.pause();
+            }
+        }catch(e){}
+    }
+
+    function speakNotice(){
+        try{
+            if(!('speechSynthesis' in window)) return;
+            stopNoticeVoice();
+            var u = new SpeechSynthesisUtterance(NOTICE_TEXT);
+            u.lang = 'zh-CN';
+            u.rate = 1.0;
+            u.pitch = 1.0;
+            u.volume = 1;
+            var voices = window.speechSynthesis.getVoices() || [];
+            for(var i=0;i<voices.length;i++){
+                if(/zh[-_]CN|Chinese|中文|普通话|Mandarin/i.test(voices[i].lang + ' ' + voices[i].name)){
+                    u.voice = voices[i]; break;
+                }
+            }
+            window.speechSynthesis.speak(u);
+        }catch(e){}
+    }
+
     setTimeout(function(){
         modal.classList.remove('hidden');
+        // 先尝试直接朗读；部分浏览器需等语音列表加载完成
+        setTimeout(speakNotice, 120);
+        if('speechSynthesis' in window){
+            window.speechSynthesis.onvoiceschanged = function(){
+                if(!modal.classList.contains('hidden') && !window.speechSynthesis.speaking) speakNotice();
+            };
+        }
     }, 900);
+
+    // 点标题或正文可重听
+    var banner = modal.querySelector('.startup-notice-banner');
+    if(banner){ banner.style.cursor = 'pointer'; banner.onclick = speakNotice; }
+
     document.getElementById('noticeCloseBtn').onclick = function(){
+        stopNoticeVoice();
         var noRemind = document.getElementById('noticeNoRemind');
         if(noRemind && noRemind.checked){
             try{ localStorage.setItem(KEY, '1'); }catch(e){}
         }
         modal.classList.add('hidden');
     };
+    // 关闭弹窗的其他方式（点遮罩）也停止朗读
+    modal.addEventListener('click', function(e){
+        if(e.target === modal){ stopNoticeVoice(); }
+    });
+    // 页面隐藏/离开时停止
+    document.addEventListener('visibilitychange', function(){
+        if(document.hidden) stopNoticeVoice();
+    });
+    window.addEventListener('pagehide', stopNoticeVoice);
 })();
 </script>
 
