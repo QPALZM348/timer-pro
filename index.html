@@ -4088,7 +4088,13 @@ function speak(text){
         const u=new SpeechSynthesisUtterance(text);
         u.lang=v.lang;u.rate=v.rate;u.pitch=v.pitch;
         const voices = speechSynthesis.getVoices();
-        const match = voices.find(function(vv){return vv.lang===v.lang;}) || voices.find(function(vv){return vv.lang.indexOf(v.lang.split('-')[0])===0;});
+        const isDialect = /hk|tw|yue/i.test(v.lang);
+        const match = voices.find(function(vv){return vv.lang===v.lang;}) ||
+            voices.find(function(vv){
+                if(isDialect) return vv.lang.indexOf(v.lang.split('-')[0])===0;
+                if(/yue|hk|tw/i.test(vv.lang||'')) return false;
+                return /^zh/i.test(vv.lang||'');
+            });
         if(match)u.voice=match;
         speechSynthesis.speak(u);
     }catch(e){}
@@ -7474,6 +7480,21 @@ window.addEventListener('load',function(){
         + '暂停期间不再上线新功能，仅修复影响使用的严重故障。恢复更新时间另行公告。'
         + '你的数据与账号权益不会变化，请放心继续使用。感谢每一位还在用它的你。';
 
+    /* 严格挑选普通话语音：排除粤语/港台，找不到则不指定 voice（避免错绑方言） */
+    window.pickZhVoice = function(){
+        var voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+        function bad(v){
+            var s = ((v.lang||'') + ' ' + (v.name||'')).toLowerCase();
+            return /yue|zh[-_]hk|zh[-_]tw|cantonese|粤语|香港|台湾|taiwan|hong kong/.test(s);
+        }
+        function good(v){
+            var s = ((v.lang||'') + ' ' + (v.name||''));
+            return /zh[-_]cn|mandarin|普通话|大陆|mainland/i.test(s);
+        }
+        var pool = voices.filter(function(v){ return !bad(v); });
+        return (pool.filter(good)[0]) || (pool.filter(function(v){ return /^zh/i.test(v.lang||''); })[0]) || null;
+    };
+
     function stopNoticeVoice(){
         try{
             if('speechSynthesis' in window){
@@ -7492,12 +7513,8 @@ window.addEventListener('load',function(){
             u.rate = 1.0;
             u.pitch = 1.0;
             u.volume = 1;
-            var voices = window.speechSynthesis.getVoices() || [];
-            for(var i=0;i<voices.length;i++){
-                if(/zh[-_]CN|Chinese|中文|普通话|Mandarin/i.test(voices[i].lang + ' ' + voices[i].name)){
-                    u.voice = voices[i]; break;
-                }
-            }
+            var v = window.pickZhVoice();
+            if(v) u.voice = v;
             window.speechSynthesis.speak(u);
         }catch(e){}
     }
@@ -7589,10 +7606,8 @@ window.addEventListener('load',function(){
             u.lang = 'zh-CN';
             u.rate = 1.05;
             u.pitch = 1.05;
-            var voices = window.speechSynthesis.getVoices() || [];
-            for(var i=0;i<voices.length;i++){
-                if(/zh[-_]CN|Chinese|中文|普通话|Mandarin/i.test(voices[i].lang+' '+voices[i].name)){ u.voice = voices[i]; break; }
-            }
+            var v = window.pickZhVoice && window.pickZhVoice();
+            if(v) u.voice = v;
             window.speechSynthesis.speak(u);
         }catch(e){}
     }
