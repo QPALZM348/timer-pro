@@ -7829,10 +7829,15 @@ window.addEventListener('load',function(){
                 body.innerHTML = '<p class="totp-step" style="color:#ff6666;">' + ((r && r.msg) || '生成失败') + '</p>';
                 return;
             }
-            var qr = 'https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data=' + encodeURIComponent(r.otpauth);
+            var enc = encodeURIComponent(r.otpauth);
+            var qrList = [
+                'https://api.pwmqr.com/qrcode/create/?url=' + enc,
+                'https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data=' + enc,
+                'https://quickchart.io/qr?size=360&text=' + enc
+            ];
             body.innerHTML =
                 '<p class="totp-step">1️⃣ 打开手机上的 Microsoft Authenticator，点右上角「+」→「其他账户」，扫描二维码：</p>' +
-                '<img class="totp-qr" id="totpQrImg" src="' + qr + '" alt="两步验证二维码">' +
+                '<img class="totp-qr" id="totpQrImg" src="' + qrList[0] + '" data-i="0" alt="两步验证二维码">' +
                 '<p class="totp-step" style="text-align:center;">二维码加载不出来？在验证器里选「手动输入」，填这个密钥：</p>' +
                 '<div class="totp-secret">' + r.secret + '</div>' +
                 '<p class="totp-step" style="margin-top:14px;">2️⃣ 添加成功后，输入验证器里显示的 6 位数字：</p>' +
@@ -7840,7 +7845,12 @@ window.addEventListener('load',function(){
                 '<div id="totpSetupErr" style="color:#ff6666;font-size:13px;margin-top:6px;min-height:18px;"></div>' +
                 '<button class="btn btn-primary" id="totpEnableBtn" style="width:100%;">确认开启</button>';
             var qrImg = document.getElementById('totpQrImg');
-            if(qrImg) qrImg.onerror = function(){ qrImg.style.display = 'none'; };
+            if(qrImg) qrImg.onerror = function(){
+                // 依次尝试备用二维码源，全部失败则隐藏图片，提示手动输入密钥
+                var i = parseInt(qrImg.getAttribute('data-i') || '0', 10) + 1;
+                if(i < qrList.length){ qrImg.setAttribute('data-i', i); qrImg.src = qrList[i]; }
+                else { qrImg.style.display = 'none'; }
+            };
             var btn = document.getElementById('totpEnableBtn');
             if(btn) btn.onclick = function(){
                 var code = ((document.getElementById('totpEnableCode') || {}).value || '').trim();
