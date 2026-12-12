@@ -2071,8 +2071,10 @@ function openFriends(){
                 clearLocalUserData();
                 saveUserData(r.user);
                 localStorage.setItem('userPoints',String(r.user.points||0));
-                alert('登录成功');refreshUserUI();phoneInput.value=codeInput.value='';
+                localStorage.setItem('userCoins',String(r.user.coins||0));
+                alert(r.isNew?'注册成功':'登录成功');refreshUserUI();phoneInput.value=codeInput.value='';
                 try{if(window.cloudPush)window.cloudPush();}catch(e){}
+                if(r.isNew && window.totpAskBind) setTimeout(window.totpAskBind,400);
               }else{
                 alert(r.msg||'登录失败');
               }
@@ -2093,8 +2095,9 @@ function openFriends(){
                 localStorage.setItem('userPoints',String(r.user.points||0));
                 localStorage.setItem('userCoins',String(r.user.coins||0));
                 if(window.updateCoinsUI)window.updateCoinsUI();
-                alert('登录成功');refreshUserUI();document.getElementById('emailInput').value='';document.getElementById('emailCodeInput').value='';
+                alert(r.isNew?'注册成功':'登录成功');refreshUserUI();document.getElementById('emailInput').value='';document.getElementById('emailCodeInput').value='';
                 try{if(window.cloudPush)window.cloudPush();}catch(e){}
+                if(r.isNew && window.totpAskBind) setTimeout(window.totpAskBind,400);
               }else{
                 alert(r.msg||'登录失败');
               }
@@ -2108,8 +2111,9 @@ function openFriends(){
             const nu=grantLevel({account:acc,password:pwd,phone:'',avatar:'',isVip:false,vipExpireTime:null});
             saveUserData(nu);alert(levelTxt?('注册成功，'+levelTxt+'已激活！'):'注册成功');isRegisterMode=false;submitBtn.textContent='登录';switchModeBtn.textContent='切换注册';accInput.value=pwdInput.value='';
             markVipStorage();
-            // 后端建档（fire-and-forget，不阻塞）
-            if(window.apiRegister){window.apiRegister(acc,pwd).then(function(r){if(r&&!r.ok&&!r.__neterr)console.warn('后端建档:',r.msg);});}
+            // 后端建档（fire-and-forget，不阻塞）；建档完成后再询问是否绑定验证器
+            var __reg = window.apiRegister ? window.apiRegister(acc,pwd).then(function(r){if(r&&!r.ok&&!r.__neterr)console.warn('后端建档:',r.msg);}).catch(function(){}) : Promise.resolve();
+            __reg.then(function(){ if(window.totpAskBind) setTimeout(window.totpAskBind,300); });
         }else{
             if(u.account===acc&&u.password===pwd){
                 grantLevel(u);saveUserData(u);markVipStorage();
@@ -6418,6 +6422,24 @@ function initVipFeatures(){
     </div>
 </div>
 
+<!-- ===== 注册完成后提醒绑定验证器 ===== -->
+<div class="modal-mask hidden" id="totpAskModal" style="z-index:99997;">
+    <div class="modal-box" style="max-width:380px;">
+        <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:rgba(255,255,255,0.05);font-weight:600;">
+            <span>🔐 要不要绑定身份验证器？</span>
+            <button class="modal-close-x" data-close="totpAskModal" title="关闭">×</button>
+        </div>
+        <div class="modal-body" style="padding:18px;">
+            <p style="font-size:14px;line-height:1.7;margin:0 0 10px;">账号已经注册好了。绑定之后，登录需要「密码 + 验证器里的 6 位动态码」，就算密码被别人知道，他也进不去。</p>
+            <p style="font-size:13px;line-height:1.7;color:rgba(255,255,255,.62);margin:0;">支持 Microsoft Authenticator（微软身份验证器）、Google Authenticator，扫码就能加。现在不绑也可以，之后在「账号中心 → 两步验证」随时能开。</p>
+        </div>
+        <div class="modal-btn-row">
+            <button class="btn btn-danger" data-close="totpAskModal">以后再说</button>
+            <button class="btn btn-primary" id="totpAskYes">去绑定</button>
+        </div>
+    </div>
+</div>
+
 <!-- ===== 两步验证设置弹窗 ===== -->
 <div class="modal-mask hidden" id="totpModal">
     <div class="modal-box" style="max-width:400px;">
@@ -7819,8 +7841,8 @@ window.addEventListener('load',function(){
 
     function renderSetup(){
         var u = localUser();
-        if(!u.account || !u.password){
-            body.innerHTML = '<p class="totp-step">本地没有保存账号密码，请退出后重新登录一次再设置。</p>';
+        if(!u.account){
+            body.innerHTML = '<p class="totp-step">请先登录或注册账号，再设置两步验证。</p>';
             return;
         }
         body.innerHTML = '<p class="totp-step">正在生成密钥…</p>';
@@ -7884,6 +7906,31 @@ window.addEventListener('load',function(){
     if(setBtn) setBtn.onclick = function(){
         modal.classList.remove('hidden');
         renderHome();
+    };
+
+    /* 注册完成后询问是否绑定 */
+    function askBind(){
+        var u = localUser();
+        if(!u.account) return;
+        function showAsk(){
+            var am = document.getElementById('totpAskModal');
+            if(am) am.classList.remove('hidden');
+        }
+        post('/api/totp/status', { account: u.account }).then(function(r){
+            if(r && r.enabled) return;   // 已经开了就不再问
+            showAsk();
+        }).catch(showAsk);
+    }
+    window.totpAskBind = askBind;
+    window.totpOpenSetup = function(){
+        modal.classList.remove('hidden');
+        renderSetup();
+    };
+    var askYes = document.getElementById('totpAskYes');
+    if(askYes) askYes.onclick = function(){
+        var am = document.getElementById('totpAskModal');
+        if(am) am.classList.add('hidden');
+        window.totpOpenSetup();
     };
 
     // 账号面板显示时刷新状态
