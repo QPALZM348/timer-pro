@@ -712,6 +712,14 @@ body.svip-eff-particle #svipStarCanvas{display:block;}
 #aiSendBtn{flex:0 0 auto;padding:10px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#8338ec,#3a86ff);color:#fff;font-size:14px;cursor:pointer;white-space:nowrap;}
 .ai-typing{color:rgba(255,255,255,0.5);font-size:13px;padding:0 16px 8px;}
 
+/* ===== 两步验证 TOTP ===== */
+.totp-qr{display:block;width:180px;height:180px;margin:10px auto;background:#fff;border-radius:10px;padding:6px;box-sizing:content-box;}
+.totp-secret{font-family:Consolas,Monaco,monospace;font-size:13px;letter-spacing:1px;word-break:break-all;background:rgba(255,255,255,.08);padding:8px 10px;border-radius:8px;color:#ffd700;}
+.totp-step{font-size:13px;color:rgba(255,255,255,.7);line-height:1.7;margin:6px 0;}
+.totp-codes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.totp-code{font-family:Consolas,Monaco,monospace;font-size:13px;background:rgba(255,255,255,.1);padding:5px 9px;border-radius:6px;color:#7ef;} 
+#totpModal .modal-body{max-height:70vh;overflow-y:auto;}
+
 /* 管理员登录 */
 #adminLoginModal .admin-logo{font-size:40px;text-align:center;margin-bottom:6px;}
 .admin-err{color:#ff5555;font-size:13px;min-height:18px;margin-top:6px;text-align:center;}
@@ -5497,6 +5505,7 @@ function initVipFeatures(){
                 <p style="font-size:17px;margin:8px 0;">当前账号：<span id="manageUserName"></span></p>
                 <p style="font-size:17px;margin:8px 0;">绑定邮箱：<span id="bindEmail">未绑定</span></p>
                 <p style="font-size:17px;margin:8px 0;">绑定手机号：<span id="bindPhone">未绑定</span> <span id="bindPhoneBtn" style="color:#00a8ff;cursor:pointer;font-size:14px;margin-left:8px;">绑定/更换</span></p>
+                <p style="font-size:17px;margin:8px 0;">两步验证：<span id="totpState">未开启</span> <span id="totpSetBtn" style="color:#00a8ff;cursor:pointer;font-size:14px;margin-left:8px;">设置</span></p>
                 <p style="font-size:17px;margin:8px 0;">会员状态：<span id="vipStatus">普通用户</span></p>
                 <p style="font-size:17px;margin:8px 0;">会员到期时间：<span id="vipExpire">未开通</span></p>
                 <div class="vip-card">
@@ -6405,6 +6414,36 @@ function initVipFeatures(){
         <div class="ai-input-row">
             <input id="aiChatInput" type="text" placeholder="请输入你的问题…" autocomplete="off">
             <button id="aiSendBtn" type="button">发送</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 两步验证设置弹窗 ===== -->
+<div class="modal-mask hidden" id="totpModal">
+    <div class="modal-box" style="max-width:400px;">
+        <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:rgba(255,255,255,0.05);font-weight:600;">
+            <span>🔐 两步验证（微软 / 谷歌验证器）</span>
+            <button class="modal-close-x" data-close="totpModal" title="关闭">×</button>
+        </div>
+        <div class="modal-body" id="totpBody" style="padding:18px;"></div>
+        <div class="modal-btn-row">
+            <button class="btn btn-danger" data-close="totpModal">关闭</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 登录时输入动态验证码 ===== -->
+<div class="modal-mask hidden" id="totpLoginModal" style="z-index:99998;">
+    <div class="modal-box" style="max-width:360px;">
+        <div class="modal-header" style="padding:14px 18px;background:rgba(255,255,255,0.05);font-weight:600;">🔐 两步验证</div>
+        <div class="modal-body" style="padding:18px;">
+            <p style="font-size:14px;color:rgba(255,255,255,0.8);margin:0 0 10px;">请输入 Microsoft Authenticator 等验证器里的 <b>6 位动态码</b>（手机丢失时可用备份码）</p>
+            <input class="feedback-field" id="totpLoginInput" maxlength="12" placeholder="6 位动态码 / XXXX-XXXX 备份码" autocomplete="one-time-code" style="text-align:center;letter-spacing:4px;font-size:20px;">
+            <div id="totpLoginErr" style="color:#ff6666;font-size:13px;margin-top:8px;min-height:18px;"></div>
+        </div>
+        <div class="modal-btn-row">
+            <button class="btn btn-danger" id="totpLoginCancel">取消</button>
+            <button class="btn btn-primary" id="totpLoginOk">验证并登录</button>
         </div>
     </div>
 </div>
@@ -7694,6 +7733,245 @@ window.addEventListener('load',function(){
         if(document.hidden) stopVoice();
     });
     window.addEventListener('pagehide', stopVoice);
+})();
+</script>
+
+<script>
+/* ===== 两步验证（TOTP，微软 / 谷歌验证器通用） ===== */
+(function(){
+    var API = window.API_BASE || 'https://timerapi.de5.net';
+    var modal = document.getElementById('totpModal');
+    var body = document.getElementById('totpBody');
+    if(!modal || !body) return;
+
+    function localUser(){
+        try{ return JSON.parse(localStorage.getItem('timerUser') || '{}'); }catch(e){ return {}; }
+    }
+    function post(path, data){
+        return fetch(API + path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data || {})
+        }).then(function(r){ return r.json(); });
+    }
+    function setErr(id, msg){
+        var el = document.getElementById(id);
+        if(el) el.textContent = msg || '';
+    }
+
+    function updateState(){
+        var el = document.getElementById('totpState');
+        if(!el) return;
+        var u = localUser();
+        if(!u.account){ el.textContent = '登录后可设置'; return; }
+        post('/api/totp/status', { account: u.account }).then(function(r){
+            el.textContent = (r && r.enabled) ? '✅ 已开启' : '未开启';
+        }).catch(function(){});
+    }
+
+    function renderHome(){
+        var u = localUser();
+        if(!u.account){
+            body.innerHTML = '<p class="totp-step">请先在「账号中心」登录，再设置两步验证。</p>';
+            return;
+        }
+        body.innerHTML = '<p class="totp-step">正在读取状态…</p>';
+        post('/api/totp/status', { account: u.account }).then(function(r){
+            if(r && r.enabled){
+                body.innerHTML =
+                    '<p class="totp-step">当前状态：<b style="color:#3ddc84;">✅ 已开启</b></p>' +
+                    '<p class="totp-step">登录时除了密码，还需要输入验证器里的 6 位动态码。手机、电脑上装 Microsoft Authenticator 或 Google Authenticator 都可以，二者通用。</p>' +
+                    '<input class="feedback-field" id="totpOffCode" maxlength="12" placeholder="输入动态码或备份码以关闭" style="margin-top:10px;text-align:center;">' +
+                    '<div id="totpOffErr" style="color:#ff6666;font-size:13px;margin-top:6px;min-height:18px;"></div>' +
+                    '<button class="btn btn-danger" id="totpOffBtn" style="width:100%;">关闭两步验证</button>';
+                var offBtn = document.getElementById('totpOffBtn');
+                if(offBtn) offBtn.onclick = function(){
+                    var code = (document.getElementById('totpOffCode') || {}).value || '';
+                    if(!code.trim()){ setErr('totpOffErr', '请输入动态码或备份码'); return; }
+                    offBtn.disabled = true; offBtn.textContent = '处理中…';
+                    post('/api/totp/disable', { account: u.account, password: u.password || '', code: code.trim() })
+                        .then(function(res){
+                            if(res && res.ok){
+                                body.innerHTML = '<p class="totp-step" style="color:#3ddc84;">✅ 两步验证已关闭，之后只需密码即可登录。</p>';
+                                updateState();
+                            }else{
+                                offBtn.disabled = false; offBtn.textContent = '关闭两步验证';
+                                setErr('totpOffErr', (res && res.msg) || '操作失败');
+                            }
+                        })
+                        .catch(function(){
+                            offBtn.disabled = false; offBtn.textContent = '关闭两步验证';
+                            setErr('totpOffErr', '网络异常，请重试');
+                        });
+                };
+            }else{
+                body.innerHTML =
+                    '<p class="totp-step">两步验证会给账号加一道锁：除了密码，登录时还要输入手机验证器里的 6 位动态码。即使密码泄露，别人也进不来。</p>' +
+                    '<p class="totp-step">支持 <b>Microsoft Authenticator</b>（微软身份验证器）、Google Authenticator、1Password 等任意标准验证器，扫码就能加。</p>' +
+                    '<button class="btn btn-primary" id="totpStartBtn" style="width:100%;margin-top:8px;">开始设置</button>';
+                var startBtn = document.getElementById('totpStartBtn');
+                if(startBtn) startBtn.onclick = renderSetup;
+            }
+        }).catch(function(){
+            body.innerHTML = '<p class="totp-step" style="color:#ff6666;">读取状态失败，请检查网络后重试。</p>';
+        });
+    }
+
+    function renderSetup(){
+        var u = localUser();
+        if(!u.account || !u.password){
+            body.innerHTML = '<p class="totp-step">本地没有保存账号密码，请退出后重新登录一次再设置。</p>';
+            return;
+        }
+        body.innerHTML = '<p class="totp-step">正在生成密钥…</p>';
+        post('/api/totp/setup', { account: u.account, password: u.password }).then(function(r){
+            if(!r || !r.ok){
+                body.innerHTML = '<p class="totp-step" style="color:#ff6666;">' + ((r && r.msg) || '生成失败') + '</p>';
+                return;
+            }
+            var qr = 'https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data=' + encodeURIComponent(r.otpauth);
+            body.innerHTML =
+                '<p class="totp-step">1️⃣ 打开手机上的 Microsoft Authenticator，点右上角「+」→「其他账户」，扫描二维码：</p>' +
+                '<img class="totp-qr" id="totpQrImg" src="' + qr + '" alt="两步验证二维码">' +
+                '<p class="totp-step" style="text-align:center;">二维码加载不出来？在验证器里选「手动输入」，填这个密钥：</p>' +
+                '<div class="totp-secret">' + r.secret + '</div>' +
+                '<p class="totp-step" style="margin-top:14px;">2️⃣ 添加成功后，输入验证器里显示的 6 位数字：</p>' +
+                '<input class="feedback-field" id="totpEnableCode" maxlength="6" inputmode="numeric" placeholder="6 位动态码" style="text-align:center;letter-spacing:6px;font-size:20px;">' +
+                '<div id="totpSetupErr" style="color:#ff6666;font-size:13px;margin-top:6px;min-height:18px;"></div>' +
+                '<button class="btn btn-primary" id="totpEnableBtn" style="width:100%;">确认开启</button>';
+            var qrImg = document.getElementById('totpQrImg');
+            if(qrImg) qrImg.onerror = function(){ qrImg.style.display = 'none'; };
+            var btn = document.getElementById('totpEnableBtn');
+            if(btn) btn.onclick = function(){
+                var code = ((document.getElementById('totpEnableCode') || {}).value || '').trim();
+                if(!/^\d{6}$/.test(code)){ setErr('totpSetupErr', '请输入 6 位数字'); return; }
+                btn.disabled = true; btn.textContent = '验证中…';
+                post('/api/totp/enable', { account: u.account, password: u.password, code: code }).then(function(res){
+                    if(res && res.ok){
+                        var codes = (res.backupCodes || []).map(function(c){ return '<span class="totp-code">' + c + '</span>'; }).join('');
+                        body.innerHTML =
+                            '<p class="totp-step" style="color:#3ddc84;font-size:15px;">✅ 两步验证已开启</p>' +
+                            '<p class="totp-step">下次登录需要：密码 + 验证器动态码。</p>' +
+                            '<p class="totp-step" style="color:#ffaa00;margin-top:14px;">⚠️ 请把下面的备份码抄下来存好（每个只能用一次），手机丢失时用它登录：</p>' +
+                            '<div class="totp-codes">' + codes + '</div>' +
+                            '<p class="totp-step" style="margin-top:12px;color:#999;">备份码只显示这一次，请立即保存。</p>';
+                        updateState();
+                    }else{
+                        btn.disabled = false; btn.textContent = '确认开启';
+                        setErr('totpSetupErr', (res && res.msg) || '验证失败');
+                    }
+                }).catch(function(){
+                    btn.disabled = false; btn.textContent = '确认开启';
+                    setErr('totpSetupErr', '网络异常，请重试');
+                });
+            };
+        }).catch(function(){
+            body.innerHTML = '<p class="totp-step" style="color:#ff6666;">网络异常，请重试。</p>';
+        });
+    }
+
+    var setBtn = document.getElementById('totpSetBtn');
+    if(setBtn) setBtn.onclick = function(){
+        modal.classList.remove('hidden');
+        renderHome();
+    };
+
+    // 账号面板显示时刷新状态
+    var um = document.getElementById('userManageArea');
+    if(um && window.MutationObserver){
+        new MutationObserver(updateState).observe(um, { attributes: true, attributeFilter: ['class'] });
+    }
+    setTimeout(updateState, 1200);
+})();
+
+/* ===== 登录时：已开启两步验证则要求动态码 ===== */
+(function(){
+    var API = window.API_BASE || 'https://timerapi.de5.net';
+    var btn = document.getElementById('submitBtn');
+    if(!btn) return;
+    var orig = btn.onclick;
+    if(typeof orig !== 'function') return;
+    var lm = document.getElementById('totpLoginModal');
+    var input = document.getElementById('totpLoginInput');
+    var okBtn = document.getElementById('totpLoginOk');
+    var cancelBtn = document.getElementById('totpLoginCancel');
+    if(!lm || !input || !okBtn) return;
+    var pending = null;
+
+    function post(path, data){
+        return fetch(API + path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data || {})
+        }).then(function(r){ return r.json(); });
+    }
+    function showErr(msg){
+        var el = document.getElementById('totpLoginErr');
+        if(el) el.textContent = msg || '';
+    }
+    function finish(user, pwd){
+        try{ if(window.clearLocalUserData) window.clearLocalUserData(); }catch(e){}
+        var nu = {
+            account: user.account, password: pwd, avatar: user.avatar || '', phone: user.phone || '',
+            email: user.email || '', isVip: user.isVip, vipExpireTime: user.vipExpireTime,
+            svip: user.svip, svipExpireTime: user.svipExpireTime, svipLevel: user.svipLevel,
+            points: user.points
+        };
+        localStorage.setItem('timerUser', JSON.stringify(nu));
+        localStorage.setItem('userPoints', String(user.points || 0));
+        localStorage.setItem('userCoins', String(user.coins || 0));
+        if(user.isVip || user.svip){
+            localStorage.setItem('vipStatus', '1');
+            localStorage.setItem('isVip', '1');
+        }
+        alert('登录成功');
+        setTimeout(function(){ location.reload(); }, 200);
+    }
+    function openLogin(acc, pwd){
+        pending = { acc: acc, pwd: pwd };
+        showErr('');
+        input.value = '';
+        lm.classList.remove('hidden');
+        setTimeout(function(){ try{ input.focus(); }catch(e){} }, 120);
+    }
+    function closeLogin(){
+        lm.classList.add('hidden');
+        pending = null;
+    }
+
+    okBtn.onclick = function(){
+        if(!pending) return;
+        var code = (input.value || '').trim();
+        if(!code){ showErr('请输入动态码'); return; }
+        okBtn.disabled = true; okBtn.textContent = '验证中…';
+        post('/api/login', { account: pending.acc, password: pending.pwd, code: code }).then(function(r){
+            okBtn.disabled = false; okBtn.textContent = '验证并登录';
+            if(r && r.ok && r.user) finish(r.user, pending.pwd);
+            else showErr((r && r.msg) || '验证失败');
+        }).catch(function(){
+            okBtn.disabled = false; okBtn.textContent = '验证并登录';
+            showErr('网络异常，请重试');
+        });
+    };
+    if(cancelBtn) cancelBtn.onclick = closeLogin;
+    input.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); okBtn.click(); } });
+
+    btn.onclick = function(ev){
+        var accEl = document.getElementById('accInput');
+        var pwdEl = document.getElementById('pwdInput');
+        var isRegister = (btn.textContent || '').indexOf('注册') >= 0;
+        if(isRegister || !accEl || !pwdEl) return orig.call(btn, ev);
+        var acc = (accEl.value || '').trim();
+        var pwd = (pwdEl.value || '').trim();
+        if(!acc || !pwd) return orig.call(btn, ev);
+        post('/api/totp/status', { account: acc }).then(function(r){
+            if(r && r.enabled) openLogin(acc, pwd);
+            else orig.call(btn, ev);
+        }).catch(function(){
+            // 查询失败时按原流程走，避免断网把用户挡在门外
+            orig.call(btn, ev);
+        });
+    };
 })();
 </script>
 
