@@ -7885,7 +7885,7 @@ window.addEventListener('load',function(){
 })();
 
 /* ===== 登录时：已开启两步验证则要求动态码 ===== */
-(function(){
+document.addEventListener('DOMContentLoaded', function(){
     var API = window.API_BASE || 'https://timerapi.de5.net';
     var btn = document.getElementById('submitBtn');
     if(!btn) return;
@@ -7972,7 +7972,7 @@ window.addEventListener('load',function(){
             orig.call(btn, ev);
         });
     };
-})();
+});
 </script>
 
 <script>
