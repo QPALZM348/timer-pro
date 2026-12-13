@@ -2068,13 +2068,7 @@ function openFriends(){
         if(isPhoneLoginMode){
             const p=phoneInput.value.trim(),c=codeInput.value.trim();
             if(!p)return alert('填写手机号');if(!c)return alert('填写验证码');
-            // 调后端验证码登录
-            fetch(window.API_BASE+'/api/login-by-code',{
-              method:'POST',headers:{'Content-Type':'application/json'},
-              body:JSON.stringify({type:'phone',target:p,code:c})
-            }).then(r=>r.json()).then(function(r){
-              if(r.ok&&r.user){
-                // 切换账号，先清空本地旧数据
+            function __phoneOk(r){
                 clearLocalUserData();
                 saveUserData(r.user);
                 localStorage.setItem('userPoints',String(r.user.points||0));
@@ -2082,21 +2076,31 @@ function openFriends(){
                 alert(r.isNew?'注册成功':'登录成功');refreshUserUI();phoneInput.value=codeInput.value='';
                 try{if(window.cloudPush)window.cloudPush();}catch(e){}
                 if(r.isNew && window.totpAskBind) setTimeout(window.totpAskBind,400);
-              }else{
-                alert(r.msg||'登录失败');
-              }
-            }).catch(function(){alert('网络异常，请重试');});
+            }
+            function __phoneSend(code2){
+                var body={type:'phone',target:p,code:c};
+                if(code2) body.code2=code2;
+                fetch(window.API_BASE+'/api/login-by-code',{
+                  method:'POST',headers:{'Content-Type':'application/json'},
+                  body:JSON.stringify(body)
+                }).then(r=>r.json()).then(function(r){
+                  if(r.ok&&r.user) return __phoneOk(r);
+                  if(r.needTotp && window.totpAskCode){
+                      if(r.msg && r.msg.indexOf('不正确')>=0) alert(r.msg);
+                      window.totpAskCode(function(c2){ __phoneSend(c2); });
+                      return;
+                  }
+                  alert(r.msg||'登录失败');
+                }).catch(function(){alert('网络异常，请重试');});
+            }
+            __phoneSend();
             return;
         }
         if(isEmailLoginMode){
             var em=normMail(document.getElementById('emailInput').value);
             var ec=document.getElementById('emailCodeInput').value.trim();
             if(!em)return alert('填写邮箱');if(!ec)return alert('填写验证码');
-            fetch(window.API_BASE+'/api/login-by-code',{
-              method:'POST',headers:{'Content-Type':'application/json'},
-              body:JSON.stringify({type:'email',target:em,code:ec})
-            }).then(r=>r.json()).then(function(r){
-              if(r.ok&&r.user){
+            function __mailOk(r){
                 clearLocalUserData();
                 saveUserData(r.user);
                 localStorage.setItem('userPoints',String(r.user.points||0));
@@ -2105,10 +2109,24 @@ function openFriends(){
                 alert(r.isNew?'注册成功':'登录成功');refreshUserUI();document.getElementById('emailInput').value='';document.getElementById('emailCodeInput').value='';
                 try{if(window.cloudPush)window.cloudPush();}catch(e){}
                 if(r.isNew && window.totpAskBind) setTimeout(window.totpAskBind,400);
-              }else{
-                alert(r.msg||'登录失败');
-              }
-            }).catch(function(){alert('网络异常，请重试');});
+            }
+            function __mailSend(code2){
+                var body={type:'email',target:em,code:ec};
+                if(code2) body.code2=code2;
+                fetch(window.API_BASE+'/api/login-by-code',{
+                  method:'POST',headers:{'Content-Type':'application/json'},
+                  body:JSON.stringify(body)
+                }).then(r=>r.json()).then(function(r){
+                  if(r.ok&&r.user) return __mailOk(r);
+                  if(r.needTotp && window.totpAskCode){
+                      if(r.msg && r.msg.indexOf('不正确')>=0) alert(r.msg);
+                      window.totpAskCode(function(c2){ __mailSend(c2); });
+                      return;
+                  }
+                  alert(r.msg||'登录失败');
+                }).catch(function(){alert('网络异常，请重试');});
+            }
+            __mailSend();
             return;
         }
         const acc=accInput.value.trim(),pwd=pwdInput.value.trim();
@@ -8017,6 +8035,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var cancelBtn = document.getElementById('totpLoginCancel');
     if(!lm || !input || !okBtn) return;
     var pending = null;
+    var codeCb = null;   // 验证码登录时，输入动态码后的回调
 
     function post(path, data){
         return fetch(API + path, {
@@ -8049,6 +8068,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
     function openLogin(acc, pwd){
         pending = { acc: acc, pwd: pwd };
+        codeCb = null;
         showErr('');
         input.value = '';
         lm.classList.remove('hidden');
@@ -8057,12 +8077,29 @@ document.addEventListener('DOMContentLoaded', function(){
     function closeLogin(){
         lm.classList.add('hidden');
         pending = null;
+        codeCb = null;
     }
+    /* 验证码登录遇到两步验证时，复用同一个弹窗收动态码 */
+    window.totpAskCode = function(fn){
+        codeCb = fn;
+        pending = null;
+        showErr('');
+        input.value = '';
+        lm.classList.remove('hidden');
+        setTimeout(function(){ try{ input.focus(); }catch(e){} }, 120);
+    };
 
     okBtn.onclick = function(){
-        if(!pending) return;
         var code = (input.value || '').trim();
         if(!code){ showErr('请输入动态码'); return; }
+        if(codeCb){
+            var fn = codeCb;
+            codeCb = null;
+            lm.classList.add('hidden');
+            if(fn) fn(code);
+            return;
+        }
+        if(!pending) return;
         okBtn.disabled = true; okBtn.textContent = '验证中…';
         post('/api/login', { account: pending.acc, password: pending.pwd, code: code }).then(function(r){
             okBtn.disabled = false; okBtn.textContent = '验证并登录';
