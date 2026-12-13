@@ -1722,9 +1722,16 @@ function openFriends(){
             manageUserName.textContent=user.account;
             bindPhone.textContent=user.phone||'未绑定';
             var be=document.getElementById('bindEmail');
+            var __em='';
             if(be){
                 var em=user.email||(user.account&&user.account.indexOf('e_')===0?user.account.slice(2):'');
+                __em=em||'';
                 be.textContent=em||'未绑定';
+            }
+            var ueb=document.getElementById('unbindEmailBtn');
+            if(ueb){
+                var isMailAcc=!!(user.account&&user.account.indexOf('e_')===0);
+                ueb.style.display=(__em && !isMailAcc)?'inline':'none';
             }
             topUserName.textContent=user.account;
             (function(){
@@ -2227,6 +2234,60 @@ function openFriends(){
             }).catch(function(){alert('网络异常，请重试');});
         };
     }
+    // ===== 邮箱绑定 / 更换 / 解绑 =====
+    var bindEmailBtn=document.getElementById('bindEmailBtn');
+    if(bindEmailBtn){
+        bindEmailBtn.onclick=function(){
+            var u=getUserData();
+            if(!u.account) return alert('请先登录');
+            if(u.account.indexOf('e_')===0) return alert('这个账号是用邮箱注册的，邮箱就是账号，不能更换或解绑');
+            var em=prompt('请输入要绑定的邮箱（填 QQ 号也行）', u.email||'');
+            if(!em) return;
+            em=window.normMail?window.normMail(em):String(em).trim();
+            if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return alert('邮箱格式不正确');
+            fetch(window.API_BASE+'/api/send-code',{
+                method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({type:'email',target:em})
+            }).then(r=>r.json()).then(function(r){
+                if(!r.ok) return alert(r.msg||'发送失败');
+                alert('验证码已发送到：'+em+'\n（5 分钟内有效）');
+                var code=prompt('请输入邮箱里收到的验证码');
+                if(!code) return;
+                fetch(window.API_BASE+'/api/bind-email',{
+                    method:'POST',headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({account:u.account,email:em,code:String(code).trim()})
+                }).then(r2=>r2.json()).then(function(r2){
+                    if(r2&&r2.ok){
+                        u.email=em;saveUserData(u);
+                        var be=document.getElementById('bindEmail');if(be)be.textContent=em;
+                        refreshUserUI();
+                        alert('邮箱绑定成功');
+                    }else{
+                        alert((r2&&r2.msg)||'绑定失败');
+                    }
+                }).catch(function(){alert('网络异常，请重试');});
+            }).catch(function(){alert('网络异常，请重试');});
+        };
+    }
+    var unbindEmailBtn=document.getElementById('unbindEmailBtn');
+    if(unbindEmailBtn){
+        unbindEmailBtn.onclick=function(){
+            var u=getUserData();
+            if(!u.account) return alert('请先登录');
+            if(!confirm('确定解绑邮箱？解绑后不能用邮箱找回密码，也不能接收登录提醒。')) return;
+            fetch(window.API_BASE+'/api/bind-email',{
+                method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({account:u.account,unbind:true})
+            }).then(r=>r.json()).then(function(r){
+                if(r&&r.ok){
+                    u.email='';saveUserData(u);refreshUserUI();alert('已解绑邮箱');
+                }else{
+                    alert((r&&r.msg)||'解绑失败');
+                }
+            }).catch(function(){alert('网络异常，请重试');});
+        };
+    }
+
     avatarItems.forEach(item=>{
         item.onclick=function(){
             avatarItems.forEach(i=>i.classList.remove('active'));
@@ -5509,7 +5570,7 @@ function initVipFeatures(){
             <div id="userManageArea" class="hidden">
                 <div class="section-title">👤 账号信息</div>
                 <p style="font-size:17px;margin:8px 0;">当前账号：<span id="manageUserName"></span></p>
-                <p style="font-size:17px;margin:8px 0;">绑定邮箱：<span id="bindEmail">未绑定</span></p>
+                <p style="font-size:17px;margin:8px 0;">绑定邮箱：<span id="bindEmail">未绑定</span> <span id="bindEmailBtn" style="color:#00a8ff;cursor:pointer;font-size:14px;margin-left:8px;">绑定/更换</span> <span id="unbindEmailBtn" style="color:#ff6666;cursor:pointer;font-size:14px;margin-left:8px;display:none;">解绑</span></p>
                 <p style="font-size:17px;margin:8px 0;">绑定手机号：<span id="bindPhone">未绑定</span> <span id="bindPhoneBtn" style="color:#00a8ff;cursor:pointer;font-size:14px;margin-left:8px;">绑定/更换</span></p>
                 <p style="font-size:17px;margin:8px 0;">两步验证：<span id="totpState">未开启</span> <span id="totpSetBtn" style="color:#00a8ff;cursor:pointer;font-size:14px;margin-left:8px;">设置</span></p>
                 <p style="font-size:17px;margin:8px 0;">会员状态：<span id="vipStatus">普通用户</span></p>
