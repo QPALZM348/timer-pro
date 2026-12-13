@@ -1,4 +1,4 @@
-const CACHE_NAME = 'timer-pro-v3.2.1-20261213';
+const CACHE_NAME = 'timer-pro-v3.3.0-20261213';
 // 动态获取基础路径（兼容根路径和子路径部署）
 const BASE = self.registration.scope.replace(/\/$/, '');
 const ASSETS = [
