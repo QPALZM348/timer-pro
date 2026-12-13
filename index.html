@@ -3017,6 +3017,21 @@ function openFriends(){
             const swPath = location.pathname.includes('/timer-pro') ? '/timer-pro/service-worker.js' : '/service-worker.js';
             navigator.serviceWorker.register(swPath, { updateViaCache: 'none' }).then((reg)=>{
                 try{ reg.update(); }catch(e){}
+                // 发现新版本：自动刷新一次，避免用户一直停留在旧页面
+                if(navigator.serviceWorker.controller){
+                    reg.addEventListener('updatefound', ()=>{
+                        const nw = reg.installing;
+                        if(!nw) return;
+                        nw.addEventListener('statechange', ()=>{
+                            if(nw.state === 'installed' && navigator.serviceWorker.controller){
+                                if(!sessionStorage.getItem('sw_auto_reloaded')){
+                                    sessionStorage.setItem('sw_auto_reloaded','1');
+                                    location.reload();
+                                }
+                            }
+                        });
+                    });
+                }
             }).catch(()=>{
                 // 忽略注册失败（file:// 协议下不可用）
             });
