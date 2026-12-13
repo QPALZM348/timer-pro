@@ -2936,7 +2936,9 @@ function openFriends(){
     if('serviceWorker' in navigator){
         window.addEventListener('load',()=>{
             const swPath = location.pathname.includes('/timer-pro') ? '/timer-pro/service-worker.js' : '/service-worker.js';
-            navigator.serviceWorker.register(swPath).catch(()=>{
+            navigator.serviceWorker.register(swPath, { updateViaCache: 'none' }).then((reg)=>{
+                try{ reg.update(); }catch(e){}
+            }).catch(()=>{
                 // 忽略注册失败（file:// 协议下不可用）
             });
         });
