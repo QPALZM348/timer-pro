@@ -9137,11 +9137,19 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function load(){
-    $('fmList').innerHTML = '<div class="fm-empty">加载中…</div>';
+    try{
+      var c = JSON.parse(sessionStorage.getItem('fmCache')||'[]');
+      if(c && c.length){ threads = c; render(); }
+    }catch(e){}
+    if(!threads.length) $('fmList').innerHTML = '<div class="fm-empty">加载中…</div>';
     fetch(API+'/api/forum/threads?t='+Date.now())
       .then(function(r){ return r.json(); })
-      .then(function(d){ threads = (d && d.threads) || []; render(); })
-      .catch(function(){ $('fmList').innerHTML = '<div class="fm-empty">加载失败，点「刷新」重试</div>'; });
+      .then(function(d){
+        threads = (d && d.threads) || [];
+        render();
+        try{ sessionStorage.setItem('fmCache', JSON.stringify(threads)); }catch(e){}
+      })
+      .catch(function(){ if(!threads.length) $('fmList').innerHTML = '<div class="fm-empty">加载失败，点「刷新」重试</div>'; });
   }
 
   function openThread(id){
