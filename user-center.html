@@ -245,7 +245,7 @@ button:disabled{opacity:.6;cursor:default}
           if(r.ok){
             var u2=user(); u2.password=n; saveUser(u2);
             $('oldPwd').value=n; $('newPwd').value=''; $('newPwd2').value='';
-            hit($('sHit'),'密码已改好，下次登录用新密码',true);
+            hit($('sHit'),'密码已改好，下次登录用新密码（跨设备生效可能延迟 1 分钟）',true);
           } else hit($('sHit'),r.msg||'修改失败',false);
         })
         .catch(function(){ btn.disabled=false; hit($('sHit'),'网络错误，稍后再试',false); });
