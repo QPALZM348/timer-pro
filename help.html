@@ -4,79 +4,145 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>帮助中心 · 计时器 Pro</title>
+<meta name="description" content="计时器 Pro 帮助中心：账号、会员积分、云端作品、论坛、常见故障的使用说明与排查步骤。">
 <style>
-:root{--bg:#050e13;--panel:#0b1c24;--line:rgba(95,227,255,.16);--acc:#5fe3ff;--txt:#e8f6ff;--dim:#7c9dab;--dim2:#557481}
+:root{--bg:#050e13;--panel:#0b1c24;--panel2:#0e2530;--line:rgba(95,227,255,.16);--acc:#5fe3ff;--txt:#e8f6ff;--dim:#8fb0be;--dim2:#5b7c8a}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:50px}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(680px 360px at 10% -8%,rgba(95,227,255,.15),transparent 62%),radial-gradient(560px 320px at 96% 2%,rgba(47,158,192,.12),transparent 64%);z-index:0}
-.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:0 16px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:60px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(720px 380px at 8% -8%,rgba(95,227,255,.16),transparent 62%),radial-gradient(560px 320px at 96% 0%,rgba(47,158,192,.12),transparent 64%);z-index:0}
+.wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:0 16px}
 header{display:flex;align-items:center;gap:10px;padding:16px 0 14px;flex-wrap:wrap}
-.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#8bf0ff,#2b8fb3);color:#032028;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;box-shadow:0 6px 18px rgba(95,227,255,.22)}
-.brand{font-size:15px;font-weight:800;line-height:1.25}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#8bf0ff,#2b8fb3);color:#032028;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;box-shadow:0 6px 18px rgba(95,227,255,.22);cursor:pointer}
+.brand{font-size:15px;font-weight:800;line-height:1.25;cursor:pointer}
 .brand small{display:block;font-size:10.5px;color:var(--dim2);font-weight:500;margin-top:2px}
 .nav{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
 .nav a{font-size:12px;color:#9fe9ff;text-decoration:none;border:1px solid var(--line);padding:7px 11px;border-radius:8px;background:rgba(95,227,255,.05)}
 .nav a:hover{background:rgba(95,227,255,.14)}
-.hero{border-radius:20px;padding:26px 24px;background:linear-gradient(140deg,rgba(95,227,255,.14),rgba(10,26,34,.4) 55%),var(--panel);border:1px solid var(--line);position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(95,227,255,.2),transparent 68%)}
-.hero h1{font-size:25px;letter-spacing:.5px}
+
+.hero{border-radius:20px;padding:28px 24px 22px;background:linear-gradient(140deg,rgba(95,227,255,.15),rgba(10,26,34,.4) 55%),var(--panel);border:1px solid var(--line);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-70px;top:-90px;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,rgba(95,227,255,.22),transparent 68%)}
+.hero h1{font-size:26px;letter-spacing:.5px}
 .hero p{font-size:12.5px;color:var(--dim);margin-top:7px;line-height:1.7}
-.search{margin-top:16px;position:relative;max-width:520px}
-.search input{width:100%;padding:13px 42px 13px 40px;border-radius:11px;border:1px solid #1d3c4a;background:#061219;color:var(--txt);font-size:14px;outline:none;font-family:inherit}
+.search{margin-top:16px;position:relative;max-width:560px}
+.search input{width:100%;padding:13px 60px 13px 40px;border-radius:11px;border:1px solid #1d3c4a;background:#061219;color:var(--txt);font-size:14px;outline:none;font-family:inherit}
 .search input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(95,227,255,.09)}
 .search .ic{position:absolute;left:14px;top:12px;font-size:15px;color:var(--dim2)}
-.search .clr{position:absolute;right:10px;top:9px;border:0;background:transparent;color:var(--dim2);font-size:16px;padding:4px;display:none}
+.search .kbd{position:absolute;right:10px;top:10px;font-size:10px;color:var(--dim2);border:1px solid #22434f;border-radius:5px;padding:2px 6px}
 .hot{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .hot button{font-size:11.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(95,227,255,.06);color:#9fe9ff;font-family:inherit;cursor:pointer}
 .hot button:hover{background:rgba(95,227,255,.16)}
-.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+
+.status{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:11px}
+.st{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--dim)}
+.st i{width:7px;height:7px;border-radius:50%;background:#6b7f88;display:inline-block}
+.st.ok i{background:#48e08a;box-shadow:0 0 8px rgba(72,224,138,.6)}
+.st.bad i{background:#ff8b8b}
+.st b{color:#cfeaf6;font-weight:600}
+
+/* 三步 */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:inherit;transition:.18s;position:relative;overflow:hidden}
+.step:hover{border-color:rgba(95,227,255,.42);transform:translateY(-2px);background:#0d2531}
+.step em{font-style:normal;font-size:10px;color:var(--acc);letter-spacing:1px}
+.step b{display:block;font-size:14px;margin:6px 0 5px;color:#fff}
+.step span{font-size:11.5px;color:var(--dim2);line-height:1.6}
+.step .n{position:absolute;right:10px;top:6px;font-size:34px;font-weight:900;color:rgba(95,227,255,.08)}
+
+/* 分类 */
+.secttl{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:15px;color:#dff5ff}
+.secttl small{font-size:10.5px;color:var(--dim2);font-weight:400}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.catcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;cursor:pointer;transition:.18s;text-align:left;font-family:inherit;color:inherit}
+.catcard:hover{background:#0d2531;border-color:rgba(95,227,255,.38);transform:translateY(-2px)}
+.catcard .top{display:flex;align-items:center;gap:9px}
+.catcard .ico{width:34px;height:34px;border-radius:10px;background:rgba(95,227,255,.1);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px}
+.catcard b{font-size:14px;color:#fff}
+.catcard .cnt{margin-left:auto;font-size:10.5px;color:var(--dim2)}
+.catcard p{font-size:11.5px;color:var(--dim2);margin-top:9px;line-height:1.6;min-height:32px}
+.catcard .hotq{font-size:11px;color:#9fe9ff;margin-top:9px;padding-top:8px;border-top:1px dashed #17323e;display:flex;gap:5px;align-items:center}
+.catcard .hotq span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 列表 */
+.qlist{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.qrow{display:flex;align-items:center;gap:10px;width:100%;padding:13px 15px;background:transparent;border:0;border-bottom:1px solid #122933;color:#e8f6ff;font-size:13px;text-align:left;font-family:inherit;cursor:pointer;line-height:1.5}
+.qrow:last-child{border-bottom:0}
+.qrow:hover{background:rgba(95,227,255,.05)}
+.qrow .n{color:var(--dim2);font-size:11px;width:20px;flex:0 0 auto}
+.qrow .ar{margin-left:auto;color:var(--dim2);font-size:12px}
+.qrow mark{background:rgba(95,227,255,.22);color:#fff;border-radius:3px;padding:0 2px}
+
+/* 自查 */
+.tool{background:linear-gradient(160deg,rgba(95,227,255,.08),rgba(10,26,34,.3)),var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.syms{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.sym{padding:8px 12px;border-radius:9px;border:1px solid #22434f;background:#0a1a22;color:#b9dbe9;font-size:12.5px;font-family:inherit;cursor:pointer}
+.sym:hover{border-color:rgba(95,227,255,.4)}
+.sym.on{background:rgba(95,227,255,.15);border-color:var(--acc);color:#fff}
+.check{margin-top:14px;display:none}
+.check.on{display:block}
+.ci{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed #17323e;font-size:12.8px;color:#bcd9e5;line-height:1.7}
+.ci:last-of-type{border-bottom:0}
+.ci input{margin-top:3px;accent-color:#5fe3ff;width:15px;height:15px;flex:0 0 auto}
+.ci.done{color:#6f8d9a;text-decoration:line-through}
+
+/* 文章 */
+.crumb{font-size:11.5px;color:var(--dim2);margin:16px 0 8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crumb a{color:#9fe9ff;text-decoration:none;cursor:pointer}
+.crumb a:hover{text-decoration:underline}
+.article{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.article h1{font-size:21px;line-height:1.5;letter-spacing:.3px}
+.artmeta{font-size:11px;color:var(--dim2);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{font-size:10px;padding:2px 7px;border-radius:5px;background:rgba(95,227,255,.1);color:#8ee9ff;border:1px solid rgba(95,227,255,.22)}
+.body{font-size:13.5px;color:#bfd8e4;line-height:2;margin-top:16px}
+.body p{margin:0 0 12px}
+.body ol,.body ul{margin:0 0 14px 20px}
+.body li{margin:5px 0;line-height:1.9}
+.body b{color:#e8f6ff;font-weight:600}
+.body .note{margin:14px 0;padding:10px 12px;border-left:3px solid rgba(95,227,255,.5);background:rgba(95,227,255,.06);border-radius:0 8px 8px 0;font-size:12px;color:#a9c8d6;line-height:1.8}
+.body figure{margin:16px 0 6px}
+.body img{width:100%;border-radius:12px;border:1px solid #1c3a47;display:block;background:#071319}
+.body figcaption{font-size:10.5px;color:var(--dim2);margin-top:7px;text-align:center}
+.fb{margin-top:22px;padding-top:16px;border-top:1px solid #17323e;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fb span{font-size:12px;color:var(--dim)}
+.fb button{padding:8px 13px;border-radius:9px;border:1px solid #22434f;background:#0a1a22;color:#b9dbe9;font-size:12.5px;font-family:inherit;cursor:pointer}
+.fb button:hover{border-color:rgba(95,227,255,.4)}
+.fb button.on{background:rgba(95,227,255,.16);border-color:var(--acc);color:#fff}
+.fb .thx{font-size:11.5px;color:#7dffa8;display:none}
+.rel{margin-top:18px}
+.rel h3{font-size:12.5px;color:#cfeeff;margin-bottom:8px}
+.rel a{display:flex;gap:8px;padding:9px 0;border-bottom:1px dashed #17323e;color:#bcd9e5;text-decoration:none;font-size:12.8px;line-height:1.6}
+.rel a:last-child{border-bottom:0}
+.rel a:hover{color:var(--acc)}
+.rel a i{font-style:normal;color:var(--dim2);font-size:11px}
+.pager{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.pager a{flex:1;min-width:180px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:#bcd9e5;font-size:12px;line-height:1.6;background:rgba(95,227,255,.03)}
+.pager a:hover{border-color:rgba(95,227,255,.4);color:#fff}
+.pager a small{display:block;color:var(--dim2);font-size:10px;margin-bottom:2px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start;margin-top:14px}
 .layout>div{min-width:0}
 aside{position:sticky;top:14px;min-width:0}
-.catbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px}
-.catbtn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;background:transparent;color:#c7e6f2;font-size:12.5px;border-radius:9px;text-align:left;font-family:inherit;cursor:pointer}
-.catbtn:hover{background:rgba(95,227,255,.07)}
-.catbtn.on{background:rgba(95,227,255,.13);color:#fff;font-weight:700}
-.catbtn i{font-style:normal;width:18px;text-align:center;font-size:13px}
-.catbtn span{margin-left:auto;font-size:10.5px;color:var(--dim2)}
-.sidecard{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
-.sidecard h4{font-size:12px;color:#cfeeff;margin-bottom:8px}
-.sidecard a{display:flex;gap:8px;align-items:center;padding:7px 6px;border-radius:8px;color:#bddcea;text-decoration:none;font-size:12px}
+.sidecard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.sidecard h4{font-size:11.5px;color:#cfeeff;margin-bottom:8px;letter-spacing:.5px}
+.sidecard a{display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;color:#bddcea;text-decoration:none;font-size:12px;line-height:1.5}
 .sidecard a:hover{background:rgba(95,227,255,.07);color:#fff}
-.sec{margin-bottom:18px}
-.sech{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding-left:2px}
-.sech h2{font-size:15px;color:#dff5ff}
-.sech em{font-style:normal;font-size:10.5px;color:var(--dim2)}
-.qa{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
-.qbtn{width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;background:transparent;border:0;color:#e8f6ff;font-size:13.5px;text-align:left;font-family:inherit;cursor:pointer;line-height:1.55}
-.qbtn:hover{background:rgba(95,227,255,.04)}
-.qbtn .ar{margin-left:auto;color:var(--dim2);transition:.2s;font-size:11px}
-.qa.open .qbtn .ar{transform:rotate(180deg);color:var(--acc)}
-.qa.open .qbtn{color:#fff}
-.ans{display:none;padding:0 14px 14px 40px;font-size:12.5px;color:#a9c6d3;line-height:1.9}
-.qa.open .ans{display:block}
-.ans b{color:#dff5ff;font-weight:600}
-.ans a{color:var(--acc);text-decoration:none;border-bottom:1px dashed rgba(95,227,255,.35)}
-mark{background:rgba(95,227,255,.22);color:#fff;border-radius:3px;padding:0 2px}
-.hint{font-size:12px;color:var(--dim2);padding:10px 4px;display:none}
-.empty{text-align:center;padding:44px 12px;color:var(--dim2);font-size:12.5px;line-height:2}
-.empty a{color:var(--acc)}
+.sidecard a.cur{background:rgba(95,227,255,.12);color:#fff}
+.sidecard a span{margin-left:auto;color:var(--dim2);font-size:10px}
+
+.helpfoot{margin-top:20px;background:linear-gradient(140deg,rgba(95,227,255,.1),rgba(10,26,34,.4)),var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.helpfoot b{font-size:14px}
+.helpfoot p{font-size:11.5px;color:var(--dim2);margin-top:4px;line-height:1.7}
+.helpfoot a{margin-left:auto;padding:10px 16px;border-radius:10px;background:linear-gradient(135deg,#7deaff,#3fb7d6);color:#032028;font-weight:800;font-size:12.5px;text-decoration:none}
 .foot{text-align:center;font-size:10.5px;color:#3f5b67;margin-top:24px;line-height:1.9}
-@media(max-width:800px){
-  .layout{grid-template-columns:1fr}
-  aside{position:static;order:-1}
-  .catbox{display:flex;gap:6px;overflow-x:auto;padding:8px;max-width:100%;-webkit-overflow-scrolling:touch}
-  .catbox .catbtn{width:auto;white-space:nowrap;background:#0a1a22;border:1px solid #1b3947}
-  .catbox .catbtn span{display:none}
-  .sidecard{display:none}
-  .ans{padding-left:14px}
-}
+.empty{text-align:center;padding:34px 12px;color:var(--dim2);font-size:12.5px;line-height:2}
+@media(max-width:880px){.layout{grid-template-columns:1fr}aside{position:static;order:-1}.sidecard{display:none}.three{grid-template-columns:1fr}}
+@media(max-width:520px){.wrap{padding:0 12px}.hero{padding:22px 18px}.hero h1{font-size:22px}.article{padding:18px}.article h1{font-size:19px}.catgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">T</div>
-    <div class="brand">帮助中心<small>计时器 Pro · 使用说明与常见问题</small></div>
+    <div class="logo" onclick="location.hash=''">T</div>
+    <div class="brand" onclick="location.hash=''">帮助中心<small>计时器 Pro · 使用说明与排错</small></div>
     <div class="nav">
       <a href="https://timerpro.de5.net/">官网</a>
       <a href="https://timerpro.de5.net/forum.html">论坛</a>
@@ -84,128 +150,209 @@ mark{background:rgba(95,227,255,.22);color:#fff;border-radius:3px;padding:0 2px}
     </div>
   </header>
 
-  <section class="hero">
+  <section class="hero" id="hero">
     <h1>有什么想问的？</h1>
-    <p>先搜一下，八成这里已经有答案：账号、会员、作品、论坛、打不开都有写。</p>
+    <p>账号、会员积分、作品、论坛、打不开——先搜一下，多数问题这里有步骤。</p>
     <div class="search">
       <span class="ic">🔍</span>
-      <input id="q" placeholder="例如：忘记密码、积分、作品删除、503" autocomplete="off">
-      <button class="clr" id="clr">×</button>
+      <input id="q" placeholder="搜问题，例如：忘记密码、作品删除、503" autocomplete="off">
+      <span class="kbd">/ 键</span>
     </div>
     <div class="hot" id="hot"></div>
+    <div class="status" id="status">
+      <div class="st" id="stApi"><i></i>接口 <b>检测中</b></div>
+      <div class="st" id="stForum"><i></i>论坛 <b>检测中</b></div>
+      <div class="st" id="stWorks"><i></i>作品库 <b>检测中</b></div>
+    </div>
   </section>
 
-  <div class="layout">
-    <aside>
-      <div class="catbox" id="cats"></div>
-      <div class="sidecard">
-        <h4>快捷入口</h4>
-        <a href="https://timerpro.de5.net/">🏠 官网首页</a>
-        <a href="https://timerpro.de5.net/forum.html">💬 开发者论坛</a>
-        <a href="https://timerpro.de5.net/user-center.html">👤 用户中心</a>
-        <a href="https://timerpro.de5.net/forum-admin.html">🛠 论坛管理</a>
-      </div>
-    </aside>
-    <div id="content"></div>
+  <main id="view"></main>
+
+  <div class="helpfoot">
+    <div>
+      <b>没找到答案？</b>
+      <p>去论坛「问题反馈」发帖，写清设备、页面和报错，会有人跟。</p>
+    </div>
+    <a href="https://timerpro.de5.net/forum.html">去论坛提问 →</a>
   </div>
 
-  <div class="foot">内容随功能更新，发现对不上的地方可以在论坛「问题反馈」指出来</div>
+  <div class="foot">内容随功能更新 · 最后核对 2026-12-16<br>发现写错的地方，在论坛「问题反馈」指出来</div>
 </div>
 
 <script>
-var DATA = [{"cat": "start", "q": "计时器 Pro 怎么打开？", "a": "浏览器直接访问 <b>timerpro.de5.net</b> 就能用，不用安装。手机、电脑、平板都行。<br>主站打不开时用备用线路：<b>qpalzm348.github.io/timer-pro</b>；更多入口在官网顶部「🌐 其他平台」。"}, {"cat": "start", "q": "有哪几种计时方式？", "a": "顶部标签栏切换：<br>① <b>正计时秒表</b>：从 0 开始往上计；<br>② <b>倒计时闹钟</b>：设定时长后倒数，到点提醒；<br>③ <b>预设模板</b>：常用的番茄钟、泡面、午休等，点一下直接开始。"}, {"cat": "start", "q": "数据存在哪里？换设备会丢吗？", "a": "不登录时数据存在本机浏览器里，清缓存或换设备就没了。<br>登录账号后会自动云同步，大约每 <b>60 秒</b>双向同步一次，换设备登录同一个账号，积分、硬币、会员和设置都会回来。"}, {"cat": "start", "q": "官网顶上那些入口都是什么？", "a": "⏱ 正计时、⏳ 倒计时、📋 预设模板、🎮 小游戏、🧩 作品库（看大家做的小工具）、🌐 其他平台（论坛、用户中心、开发者平台等）、⚙️ 设置。"}, {"cat": "account", "q": "怎么注册账号？", "a": "在官网登录入口选注册，填账号和密码即可。也可以用邮箱验证码登录，<b>直接填 QQ 号会自动补成 @qq.com</b>。<br>账号在官网、论坛、开发者平台、用户中心是<b>同一个</b>，不用重复注册。"}, {"cat": "account", "q": "忘记密码怎么办？", "a": "用注册邮箱走「邮箱验证码重置密码」：收验证码 → 填新密码。收不到就检查垃圾邮件，<b>60 秒</b>后可以重新获取。"}, {"cat": "account", "q": "收不到验证码？", "a": "先核对邮箱地址有没有写错（QQ 邮箱注意是 @qq.com），再去垃圾箱/广告邮件里找一遍，等 60 秒再点重发。仍然收不到就换账号密码登录。"}, {"cat": "account", "q": "两步验证怎么开？", "a": "支持微软 Authenticator、Google Authenticator 这类动态码应用。开启时会给你一串备份码，<b>务必存好</b>：手机丢了还能用备份码登录。开启后每次登录要多填 6 位动态码。"}, {"cat": "account", "q": "怎么改密码？", "a": "进 <b>用户中心 → 账号 → 修改密码</b>，输当前密码和两遍新密码即可。<br>注意：改完在当前设备立刻生效，<b>其他设备最多要等约 1 分钟</b>才同步，刚改完马上在别的设备登录可能还认旧密码。"}, {"cat": "account", "q": "换了手机，数据怎么恢复？", "a": "在新设备登录<b>同一个账号</b>，等云同步拉下来（约 1 分钟）。如果数据没回来：先确认账号没登错，再刷新页面；积分显示没变可以退出重进一次。"}, {"cat": "account", "q": "账号被封了怎么办？", "a": "被封禁的账号登录会提示「该账号已被封禁」。可以在论坛「问题反馈」分类发帖说明情况，或通过官网的反馈入口提交，附上账号名。"}, {"cat": "vip", "q": "VIP 怎么开通？", "a": "登录后进 <b>设置 → 会员专属</b>，选套餐开通。VIP 是基础会员，专属主题皮肤、称号等权益开通即可用。"}, {"cat": "vip", "q": "SVIP 和 VIP 有什么区别？", "a": "SVIP 是更高级的会员，<b>必须先有 VIP 才能升级</b>。SVIP 有月卡 / 季卡 / 年卡和十级成长体系，等级越高解锁越多专属皮肤、称号、头像框和流光数字。"}, {"cat": "vip", "q": "会员有哪些专属权益？", "a": "多款会员专属主题皮肤、专属称号、炫彩头像框、计时数字流光等。开通后在「会员专属」面板里查看和切换。部分功能会提示「该功能为 VIP 会员专享」。"}, {"cat": "vip", "q": "积分怎么获得？", "a": "看公益广告、玩贪吃蛇小游戏、提交用户反馈都能得积分（每天有上限）。积分可以在积分商城兑换商品或会员。"}, {"cat": "vip", "q": "硬币和积分怎么换算？", "a": "<b>1 枚硬币 = 10 积分</b>。商城头部可以双向兑换：硬币换积分，或用 10 积分换 1 枚硬币，一次至少换 1 枚。"}, {"cat": "vip", "q": "激活码 / 兑换码怎么用？", "a": "在商城或登录页的兑换入口输入。一次性激活码由开发者发放、<b>一次有效</b>，注意区分大小写并在有效期内使用；积分兑换码兑换后直接到账。"}, {"cat": "vip", "q": "会员到期了权益会马上没吗？", "a": "到期后专属皮肤、称号等会失效，数据不会丢，续费后恢复。可以在用户中心看会员到期时间。"}, {"cat": "works", "q": "怎么发布自己的作品？", "a": "进「开发者平台」写 HTML / CSS / JS，右边实时预览，满意了点发布，填作品名就会进云端作品库。<br>账号和官网通用，登录一次就行。"}, {"cat": "works", "q": "作品库在哪看？", "a": "官网顶部 <b>🧩 作品库</b>，或从「🌐 其他平台」进。点开就能直接玩，不用下载。"}, {"cat": "works", "q": "为什么作品作者显示「豆包」？", "a": "发布时没填作者名，系统默认标成「豆包」。想显示自己的名字，发布时把作者填上。"}, {"cat": "works", "q": "作品怎么删除？", "a": "在<b>开发者平台的「云端作品库」</b>里，每件作品下面有删除按钮，需要管理员密钥。<br>官网的作品库只用来浏览和运行，不提供删除。"}, {"cat": "works", "q": "作品打开是空白 / 很慢？", "a": "先刷新一次；还不行就换备用线路。云端作品从接口读取，网络差的时候首屏会慢几秒，属于正常现象。"}, {"cat": "forum", "q": "论坛怎么发帖？", "a": "进 <b>timerpro.de5.net/forum.html</b>，登录后点发帖，选分类（综合讨论 / 作品展示 / 问题反馈 / 功能建议），标题最多 60 字，正文最多 5000 字。"}, {"cat": "forum", "q": "怎么引用别人的回复？", "a": "点开帖子，在回复框上方的「引用」选中某一层，回复里就会带上对方原话，楼层里也能看到引用块。"}, {"cat": "forum", "q": "帖子发错了能改吗？", "a": "能。自己发的帖子在详情里有「编辑」，改完保存即可；也能删掉自己的帖子。别人的帖只能举报，不能改。"}, {"cat": "forum", "q": "举报之后谁看？", "a": "举报会进后台，管理员在「论坛管理」页能看到帖子标题、作者、举报人、原因和时间，可以选择<b>删除帖子</b>或<b>标记已处理</b>。普通用户看不到举报记录。"}, {"cat": "forum", "q": "我发过的帖子在哪找？", "a": "<b>用户中心 → 帖子</b>，按最近回复排序，点开直达。回复过别人的内容在「回复」标签里。"}, {"cat": "issue", "q": "页面打不开，显示 503 / 报错？", "a": "GitHub Pages 偶尔会抽风，返回 503。等十几秒刷新，或者直接用备用线路 qpalzm348.github.io/timer-pro。持续打不开可以在论坛反馈。"}, {"cat": "issue", "q": "登录一直提示密码错误？", "a": "先确认大小写和中英文输入法；刚在别处改过密码的话，等约 1 分钟再试。开了两步验证要填 6 位动态码，不是登录密码。"}, {"cat": "issue", "q": "数据没同步 / 积分少了？", "a": "云同步大约 60 秒一轮。先刷新页面等一分钟；还是不对就退出重新登录。注意同一时间只在一个设备上改数据，避免两边互相覆盖。"}, {"cat": "issue", "q": "背景音乐没声音？", "a": "检查手机媒体音量、确认歌曲在播放状态、看看是不是被别的 App 占用音频。浏览器要求先点一下页面才能出声。"}, {"cat": "issue", "q": "会员权益没生效？", "a": "退出重新登录一次，让会员状态重新拉取；再确认会员没过期（用户中心能看到到期时间）。"}, {"cat": "contact", "q": "还是没解决，去哪问？", "a": "去论坛「问题反馈」分类发帖，写清楚：用的什么设备、哪个页面、具体报错、复现步骤。有截图更好，我会优先看这个分类。<br>也可以在官网「设置 → 反馈 Bug」提交，会生成工单号，能按工单号查进度。"}, {"cat": "contact", "q": "发现有人发广告 / 违规内容？", "a": "在帖子或回复上点「举报」，选原因提交，管理员后台会收到。恶意刷屏的账号可以直接在论坛反馈里点名。"}];
-var CATS = [{"id": "all", "name": "全部"}, {"id": "start", "name": "开始使用", "ico": "🚀"}, {"id": "account", "name": "账号与登录", "ico": "🔑"}, {"id": "vip", "name": "会员与积分", "ico": "👑"}, {"id": "works", "name": "云端作品", "ico": "📦"}, {"id": "forum", "name": "开发者论坛", "ico": "💬"}, {"id": "issue", "name": "常见故障", "ico": "🛠"}, {"id": "contact", "name": "联系我们", "ico": "📮"}];
-var HOT = ['忘记密码','积分怎么获得','作品怎么删除','举报之后谁看','页面打不开'];
-var cur = 'all', kw = '';
-
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function strip(html){var d=document.createElement('div');d.innerHTML=html;return d.textContent||'';}
-function tokens(q){
-  var s=String(q).replace(/\s+/g,'').toLowerCase();
-  if(s.length<2) return [s];
-  var t=[]; for(var i=0;i<s.length-1;i++) t.push(s.slice(i,i+2));
-  return t;
-}
+var DATA=[{"id": "start-open", "cat": "start", "q": "计时器 Pro 怎么打开？", "a": "<p>浏览器直接访问 <b>timerpro.de5.net</b>，不用下载、不用安装，手机和电脑都能用。</p><p>主站打不开的时候：</p><ol><li>先刷新一次（GitHub Pages 偶尔抽风）；</li><li>还不行就走备用线路 <b>qpalzm348.github.io/timer-pro</b>；</li><li>更多入口在官网顶部「🌐 其他平台」。</li></ol>", "img": null}, {"id": "start-modes", "cat": "start", "q": "有哪几种计时方式？", "a": "<p>顶部标签栏一共四种玩法：</p><ol><li><b>正计时秒表</b>：从 0 往上计，适合做题、健身、记录耗时；</li><li><b>倒计时闹钟</b>：设好时长倒数，到点提醒；</li><li><b>预设模板</b>：番茄钟、泡面、午休这类常用时长，点一下直接开始；</li><li><b>小游戏</b>：等计时的时候摸鱼用。</li></ol><p>分段计时（Laps）是 VIP 专属，普通用户点开会提示开通。</p>", "img": "img/help-timer.jpg"}, {"id": "start-data", "cat": "start", "q": "数据存在哪里？换设备会丢吗？", "a": "<p>不登录时，进度、设置都存在<b>本机浏览器</b>里。清缓存、换浏览器、换手机就没了。</p><p>登录账号后会自动云同步，大约每 <b>60 秒</b>双向同步一次。换设备登录同一个账号，积分、硬币、会员和设置都会回来。</p>", "img": null}, {"id": "start-nav", "cat": "start", "q": "官网顶上那些入口都是什么？", "a": "<p>⏱ 正计时、⏳ 倒计时、📋 预设模板、🎮 小游戏、🧩 作品库、🌐 其他平台、⚙️ 设置。</p><p>其中「其他平台」里放着开发者平台、开发者论坛、用户中心、帮助中心、GitHub 仓库和备用线路。</p>", "img": null}, {"id": "account-register", "cat": "account", "q": "怎么注册账号？", "a": "<p>在官网登录入口选注册，填账号和密码就行。也可以用<b>邮箱验证码</b>登录，直接填 QQ 号会自动补成 <b>@qq.com</b>。</p><p>一个账号通用全站：官网、开发者平台、论坛、用户中心，不用重复注册。</p><div class='note'>账号名就是论坛和作品里显示的作者名，起名前想一下。</div>", "img": "img/help-user.jpg"}, {"id": "account-forgot", "cat": "account", "q": "忘记密码怎么办？", "a": "<p>用注册邮箱走「邮箱验证码重置密码」：收验证码 → 填新密码 → 提交。</p><p>收不到验证码就看下一条；邮箱本身也进不去的话，去论坛「问题反馈」发帖说明账号，让管理员协助。</p>", "img": null}, {"id": "account-code", "cat": "account", "q": "收不到验证码？", "a": "<p>按这个顺序排：</p><ol><li>核对邮箱有没有写错，QQ 邮箱是 <b>@qq.com</b>；</li><li>去垃圾箱、广告邮件里翻一遍；</li><li>等 <b>60 秒</b>再点重发，连点会被限流；</li><li>还是不行就换账号密码登录。</li></ol>", "img": null}, {"id": "account-2fa", "cat": "account", "q": "两步验证怎么开？", "a": "<p>支持微软 Authenticator、Google Authenticator 这类动态码应用。</p><p>开启时会给你一组<b>备份码</b>，一定存好：手机丢了、换手机没迁移，就靠它登录。开启后每次登录要多填 6 位动态码。</p><div class='note'>备份码用一次少一个，登录成功后系统会自动作废已使用的那一个。</div>", "img": null}, {"id": "account-password", "cat": "account", "q": "怎么改密码？", "a": "<p>进 <b>用户中心 → 右侧「账号」→ 修改密码</b>，输当前密码和两遍新密码。</p><p>改完在<b>当前设备立刻生效</b>；其他设备最多要等约 1 分钟才同步，刚改完马上在别的设备登录，可能还认旧密码。</p>", "img": null}, {"id": "account-device", "cat": "account", "q": "换了手机，数据怎么恢复？", "a": "<p>在新设备登录<b>同一个账号</b>，等云同步拉下来（约 1 分钟）。</p><p>如果数据没回来：</p><ol><li>确认账号没登错；</li><li>刷新页面再等一分钟；</li><li>退出重新登录一次。</li></ol>", "img": null}, {"id": "account-ban", "cat": "account", "q": "账号被封了怎么办？", "a": "<p>被封禁的账号登录会直接提示「该账号已被封禁，请联系客服」。</p><p>去论坛「问题反馈」发帖，写清账号名和当时在做什么，管理员会核对。</p>", "img": null}, {"id": "vip-open", "cat": "vip", "q": "VIP 怎么开通？", "a": "<p>登录后进 <b>设置 → 会员专属</b>，选套餐开通。VIP 是基础会员，专属主题皮肤、称号这类权益开通即可用。</p><p>没开 VIP 时点 SVIP 会提示先开通 VIP。</p>", "img": null}, {"id": "vip-svip", "cat": "vip", "q": "SVIP 和 VIP 有什么区别？", "a": "<p>SVIP 是更高级的会员，<b>必须先有 VIP 才能升级</b>。</p><p>SVIP 有月卡 / 季卡 / 年卡套餐，还有十级成长体系；等级越高，解锁的专属皮肤、称号、头像框和流光数字越多。</p>", "img": null}, {"id": "vip-benefits", "cat": "vip", "q": "会员有哪些专属权益？", "a": "<p>目前包括：多款会员专属主题皮肤、专属称号、炫彩头像框、计时数字流光、分段计时。</p><p>开通后在「会员专属」面板里查看和切换；没权限的功能会显示锁和「该功能为 VIP 会员专享」。</p>", "img": null}, {"id": "vip-points", "cat": "vip", "q": "积分怎么获得？", "a": "<p>看公益广告、玩贪吃蛇小游戏、提交用户反馈都能得积分，每天有上限。</p><p>积分可以在积分商城兑换商品或会员。</p>", "img": null}, {"id": "vip-coins", "cat": "vip", "q": "硬币和积分怎么换算？", "a": "<p><b>1 枚硬币 = 10 积分</b>。商城头部可以双向兑换：硬币换积分，或用 10 积分换 1 枚硬币，一次至少换 1 枚。</p>", "img": null}, {"id": "vip-code", "cat": "vip", "q": "激活码 / 兑换码怎么用？", "a": "<p>在商城或登录页的兑换入口输入。</p><ul><li><b>一次性激活码</b>：开发者发放，一次有效，区分大小写，注意有效期；</li><li><b>积分兑换码</b>：兑换后积分直接到账。</li></ul>", "img": null}, {"id": "vip-expire", "cat": "vip", "q": "会员到期了权益会马上没吗？", "a": "<p>到期后专属皮肤、称号等会失效，但数据不会丢，续费后自动恢复。</p><p>到期时间可以在<b>用户中心</b>看。</p>", "img": null}, {"id": "works-publish", "cat": "works", "q": "怎么发布自己的作品？", "a": "<p>进「开发者平台」写 HTML / CSS / JS，右边实时预览；满意了点发布，填作品名就进云端作品库。</p><p>账号和官网通用，登录一次就行。</p>", "img": null}, {"id": "works-gallery", "cat": "works", "q": "作品库在哪看？", "a": "<p>官网顶部 <b>🧩 作品库</b>，或从「🌐 其他平台」进。点卡片上的「预览」当场运行，「新窗口」单独打开。</p><p>作品存在云端，换设备也能打开。</p>", "img": "img/help-works.jpg"}, {"id": "works-author", "cat": "works", "q": "为什么作品作者显示「豆包」？", "a": "<p>发布时没填作者名，系统默认标成「豆包」。</p><p>想显示自己的名字，发布时把作者填上；已经发出去的，重新发布时补上作者即可。</p>", "img": null}, {"id": "works-delete", "cat": "works", "q": "作品怎么删除？", "a": "<p>在<b>开发者平台的「云端作品库」</b>里，每件作品下面有删除按钮，需要管理员密钥。</p><p>官网的作品库只用来浏览和运行，不提供删除入口。</p>", "img": null}, {"id": "works-blank", "cat": "works", "q": "作品打开是空白 / 很慢？", "a": "<p>先刷新一次；还不行就换备用线路。云端作品要从接口读取，网络差时首屏会慢几秒，属于正常现象。</p><p>如果只有某一件作品空白，多半是那件作品的代码报错，可以在论坛反馈里附上作品名。</p>", "img": null}, {"id": "forum-post", "cat": "forum", "q": "论坛怎么发帖？", "a": "<p>进 <b>timerpro.de5.net/forum.html</b>，登录后点「发帖」，选分类：</p><ul><li>💬 综合讨论</li><li>🎨 作品展示</li><li>🐞 问题反馈</li><li>💡 功能建议</li></ul><p>标题最多 60 字，正文最多 5000 字。访客能看，发帖和回复要登录。</p>", "img": "img/help-forum.jpg"}, {"id": "forum-quote", "cat": "forum", "q": "怎么引用别人的回复？", "a": "<p>点开帖子，在回复框上方点「引用」，选中某一层，回复里就会带对方原话，楼层里也会显示引用块。</p>", "img": null}, {"id": "forum-edit", "cat": "forum", "q": "帖子发错了能改吗？", "a": "<p>能。自己发的帖子在详情里有「编辑」，改完保存即可；也能删掉自己的帖子。</p><p>别人的帖只能举报，不能改。</p>", "img": null}, {"id": "forum-report", "cat": "forum", "q": "举报之后谁看？", "a": "<p>举报会进后台。管理员在「论坛管理」页能看到帖子标题、作者、举报人、原因和时间，可以：</p><ul><li><b>删除帖子</b>：删完举报自动清掉；</li><li><b>标记已处理</b>：帖子留着，举报收掉。</li></ul><p>普通用户看不到举报记录。</p>", "img": null}, {"id": "forum-mine", "cat": "forum", "q": "我发过的帖子在哪找？", "a": "<p><b>用户中心 → 帖子</b>，按最近回复排序，点开直达。回复过别人的内容在「回复」标签里。</p>", "img": null}, {"id": "issue-503", "cat": "issue", "q": "页面打不开，显示 503 / 报错？", "a": "<p>GitHub Pages 偶尔会返回 503 或 upstream 错误。按顺序试：</p><ol><li>等十几秒刷新；</li><li>换备用线路 qpalzm348.github.io/timer-pro；</li><li>换网络（WiFi / 流量）；</li><li>都失败就在论坛反馈。</li></ol>", "img": null}, {"id": "issue-password", "cat": "issue", "q": "登录一直提示密码错误？", "a": "<p>先确认大小写和中英文输入法；刚在别处改过密码的话，等约 1 分钟再试。</p><p>开了两步验证要填 <b>6 位动态码</b>，不是登录密码；动态码对不上可以用备份码。</p>", "img": null}, {"id": "issue-sync", "cat": "issue", "q": "数据没同步 / 积分少了？", "a": "<p>云同步大约 60 秒一轮。先刷新页面等一分钟；还不对就退出重新登录。</p><div class='note'>同一时间尽量只在一个设备上改数据，两边同时改会互相覆盖。</div>", "img": null}, {"id": "issue-audio", "cat": "issue", "q": "背景音乐没声音？", "a": "<p>检查媒体音量、确认歌曲在播放状态、看看是不是被别的 App 占用音频。</p><p>浏览器要求先点一下页面才允许出声，所以刚打开就放歌可能没声。</p>", "img": null}, {"id": "issue-vip", "cat": "issue", "q": "会员权益没生效？", "a": "<p>退出重新登录一次，让会员状态重新拉取；再确认会员没过期（用户中心能看到到期时间）。</p><p>还不行就在论坛「问题反馈」附上账号和截图。</p>", "img": null}, {"id": "contact-ask", "cat": "contact", "q": "还是没解决，去哪问？", "a": "<p>去论坛「问题反馈」分类发帖，写清楚：</p><ul><li>什么设备、什么浏览器；</li><li>哪个页面、具体报错；</li><li>复现步骤，有截图更好。</li></ul><p>也可以在官网「设置 → 反馈 Bug」提交，会生成工单号，能按工单号查进度。</p>", "img": null}, {"id": "contact-abuse", "cat": "contact", "q": "发现有人发广告 / 违规内容？", "a": "<p>在帖子或回复上点「举报」，选原因提交，管理员后台会收到。</p><p>恶意刷屏的账号，可以在论坛反馈里直接点名。</p>", "img": null}];
+var CATS=[{"id": "start", "name": "开始使用", "ico": "🚀", "desc": "第一次来，从这里开始"}, {"id": "account", "name": "账号与登录", "ico": "🔑", "desc": "注册、登录、改密、验证码"}, {"id": "vip", "name": "会员与积分", "ico": "👑", "desc": "VIP / SVIP、积分、硬币、激活码"}, {"id": "works", "name": "云端作品", "ico": "📦", "desc": "发布作品、作品库、删除与排错"}, {"id": "forum", "name": "开发者论坛", "ico": "💬", "desc": "发帖、引用、编辑、举报"}, {"id": "issue", "name": "常见故障", "ico": "🛠", "desc": "打不开、登不上、没声音"}, {"id": "contact", "name": "联系我们", "ico": "📮", "desc": "没解决时怎么找人"}];
+var TROUBLE=[{"id": "open", "name": "页面打不开", "ico": "🌐", "steps": ["等 15 秒后刷新一次", "换网络（WiFi ↔ 流量）再试", "改用备用线路 qpalzm348.github.io/timer-pro", "仍不行：去论坛「问题反馈」发帖，附截图"]}, {"id": "login", "name": "登录不上", "ico": "🔑", "steps": ["核对账号密码大小写、输入法", "刚改过密码：等约 1 分钟再试", "开了两步验证：填 6 位动态码或备份码", "改用邮箱验证码登录", "仍不行：论坛反馈并附账号名"]}, {"id": "sync", "name": "数据不同步", "ico": "🔄", "steps": ["刷新页面，等 60 秒", "确认登录的是同一个账号", "退出后重新登录", "确认没有两台设备同时改数据"]}, {"id": "audio", "name": "没有声音", "ico": "🔊", "steps": ["先点一下页面，浏览器才允许出声", "调高媒体音量（不是铃声音量）", "确认歌曲处于播放状态", "关掉其他占用音频的 App"]}, {"id": "vipx", "name": "会员没生效", "ico": "👑", "steps": ["退出后重新登录", "用户中心确认会员到期时间", "确认开通的是当前登录账号", "截图去论坛反馈"]}];
+var HOT=["忘记密码", "积分怎么获得", "作品怎么删除", "举报之后谁看", "页面打不开", "数据换手机怎么恢复"];
+var API='https://timerapi.de5.net';
+var byId={}; DATA.forEach(function(d){byId[d.id]=d;});
+function catOf(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];return {name:'',ico:'',desc:''};}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function strip(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent||'';}
+function tokens(q){var s=q.replace(/\s+/g,'').toLowerCase();if(s.length<2)return [s];var t=[];for(var i=0;i<s.length-1;i++)t.push(s.slice(i,i+2));return t;}
 function score(it,q){
-  var ql=String(q).toLowerCase();
-  var title=String(it.q).toLowerCase();
-  var hay=(title+' '+strip(it.a)).toLowerCase();
-  var n=0;
-  if(title.indexOf(ql)>=0) n+=10;
-  tokens(q).forEach(function(t){
-    if(!t) return;
-    if(title.indexOf(t)>=0) n+=3;
-    else if(hay.indexOf(t)>=0) n+=1;
-  });
+  var ql=q.toLowerCase(),title=it.q.toLowerCase(),hay=(title+' '+strip(it.a)).toLowerCase(),n=0;
+  if(title.indexOf(ql)>=0)n+=10;
+  tokens(q).forEach(function(t){if(!t)return;if(title.indexOf(t)>=0)n+=3;else if(hay.indexOf(t)>=0)n+=1;});
   return n;
 }
-function hl(text, q){
-  if(!q) return esc(text);
-  var i = text.toLowerCase().indexOf(q.toLowerCase());
-  if(i<0) return esc(text);
-  return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>'+esc(text.slice(i+q.length));
+function hl(t,q){
+  if(!q)return esc(t);
+  var i=t.toLowerCase().indexOf(q.toLowerCase());
+  if(i<0)return esc(t);
+  return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length));
 }
-
-function qaHtml(it,q){
-  return '<div class="qa"><button class="qbtn">'+hl(it.q,q)+'<span class="ar">▼</span></button>'
-       + '<div class="ans">'+it.a+'</div></div>';
+function viewHome(){
+  var steps='<div class="three">'
+    +'<a class="step" href="#/a/account-register"><em>STEP 1</em><b>先有个账号</b><span>官网注册，全站通用</span><span class="n">1</span></a>'
+    +'<a class="step" href="#/a/start-modes"><em>STEP 2</em><b>开始计时</b><span>秒表 / 倒计时 / 模板</span><span class="n">2</span></a>'
+    +'<a class="step" href="#/a/start-data"><em>STEP 3</em><b>登录同步</b><span>换设备数据不丢</span><span class="n">3</span></a></div>';
+  var cats='<div class="secttl">按分类找 <small>7 个分类 · '+DATA.length+' 条</small></div><div class="catgrid">'+CATS.map(function(c){
+    var items=DATA.filter(function(d){return d.cat===c.id;});
+    return '<button class="catcard" data-cat="'+c.id+'"><div class="top"><div class="ico">'+c.ico+'</div><b>'+c.name+'</b><span class="cnt">'+items.length+' 条</span></div>'
+      +'<p>'+c.desc+'</p><div class="hotq">🔥 <span>'+esc(items[0]?items[0].q:'')+'</span></div></button>';
+  }).join('')+'</div>';
+  var hot='<div class="secttl">大家都在问 <small>点开直接看</small></div><div class="qlist">'+HOT.map(function(q,i){
+    var hit=DATA.filter(function(d){return d.q.indexOf(q)>=0;})[0] || DATA.map(function(d){return {d:d,s:score(d,q)};}).sort(function(a,b){return b.s-a.s;})[0].d;
+    return '<button class="qrow" data-id="'+hit.id+'"><span class="n">'+(i+1)+'</span>'+esc(hit.q)+'<span class="ar">›</span></button>';
+  }).join('')+'</div>';
+  var tool='<div class="secttl">自查工具 <small>选症状，照着做</small></div><div class="tool"><div class="syms">'
+    +TROUBLE.map(function(t){return '<button class="sym" data-t="'+t.id+'">'+t.ico+' '+t.name+'</button>';}).join('')
+    +'</div><div id="checkBox"></div></div>';
+  return steps+cats+hot+tool;
+}
+function viewCat(id){
+  var c=catOf(id),items=DATA.filter(function(d){return d.cat===id;});
+  var side=CATS.map(function(x){return '<a class="'+(x.id===id?'cur':'')+'" href="#/c/'+x.id+'">'+x.ico+' '+x.name+'<span>'+DATA.filter(function(d){return d.cat===x.id;}).length+'</span></a>';}).join('');
+  var list='<div class="qlist">'+items.map(function(d,i){
+    return '<button class="qrow" data-id="'+d.id+'"><span class="n">'+(i+1)+'</span>'+esc(d.q)+'<span class="ar">›</span></button>';
+  }).join('')+'</div>';
+  return '<div class="crumb"><a href="#/">帮助中心</a> › <span>'+c.name+'</span></div>'
+    +'<div class="layout"><div><div class="article" style="padding:20px"><h1>'+c.ico+' '+c.name+'</h1>'
+    +'<div class="artmeta"><span class="tag">'+items.length+' 条</span><span>'+c.desc+'</span></div>'
+    +'<div style="margin-top:14px">'+list+'</div></div></div>'
+    +'<aside><div class="sidecard"><h4>全部分类</h4>'+side+'</div></aside></div>';
+}
+function viewArticle(id){
+  var d=byId[id]; if(!d){location.hash='';return '';}
+  var c=catOf(d.cat);
+  var idx=DATA.filter(function(x){return x.cat===d.cat;}).map(function(x){return x.id;}).indexOf(id);
+  var sib=DATA.filter(function(x){return x.cat===d.cat;});
+  var prev=sib[idx-1],next=sib[idx+1];
+  var rel=DATA.filter(function(x){return x.cat===d.cat && x.id!==id;}).slice(0,4);
+  var img=d.img?'<figure><img src="'+d.img+'" alt="'+esc(d.q)+'" loading="lazy"><figcaption>示意图：当前线上界面</figcaption></figure>':'';
+  return '<div class="crumb"><a href="#/">帮助中心</a> › <a href="#/c/'+d.cat+'">'+c.name+'</a> › <span>'+esc(d.q)+'</span></div>'
+    +'<div class="layout"><div><div class="article">'
+    +'<h1>'+esc(d.q)+'</h1><div class="artmeta"><span class="tag">'+c.ico+' '+c.name+'</span><span>更新于 2026-12-16</span></div>'
+    +'<div class="body">'+d.a+img+'</div>'
+    +'<div class="fb"><span>这条对你有用吗？</span><button data-vote="1" data-slug="'+d.id+'">👍 有用 <b class="up">0</b></button>'
+    +'<button data-vote="-1" data-slug="'+d.id+'">👎 没用 <b class="down">0</b></button><span class="thx">谢谢反馈</span></div>'
+    +'<div class="rel"><h3>同类问题</h3>'+rel.map(function(x){return '<a href="#/a/'+x.id+'"><i>›</i>'+esc(x.q)+'</a>';}).join('')+'</div>'
+    +'<div class="pager">'+(prev?'<a href="#/a/'+prev.id+'"><small>← 上一篇</small>'+esc(prev.q)+'</a>':'')
+    +(next?'<a href="#/a/'+next.id+'"><small>下一篇 →</small>'+esc(next.q)+'</a>':'')+'</div>'
+    +'</div></div>'
+    +'<aside><div class="sidecard"><h4>'+c.ico+' '+c.name+'</h4>'
+    +sib.map(function(x){return '<a class="'+(x.id===id?'cur':'')+'" href="#/a/'+x.id+'">'+esc(x.q)+'</a>';}).join('')
+    +'</div><div class="sidecard"><h4>快捷入口</h4><a href="https://timerpro.de5.net/">🏠 官网首页</a><a href="https://timerpro.de5.net/forum.html">💬 开发者论坛</a><a href="https://timerpro.de5.net/user-center.html">👤 用户中心</a></div></aside></div>';
+}
+function viewSearch(q){
+  var items=DATA.map(function(d){return {d:d,s:score(d,q)};}).filter(function(x){return x.s>0;}).sort(function(a,b){return b.s-a.s;});
+  var list=items.length?('<div class="qlist">'+items.map(function(x,i){
+    return '<button class="qrow" data-id="'+x.d.id+'"><span class="n">'+(i+1)+'</span>'+hl(x.d.q,q)+'<span class="ar">›</span></button>';
+  }).join('')+'</div>'):'<div class="empty">没搜到「'+esc(q)+'」<br>换个说法试试，比如「密码」「积分」「打不开」</div>';
+  return '<div class="secttl">搜索结果 <small>'+items.length+' 条</small></div>'+list;
 }
 function render(){
-  var box = document.getElementById('content');
-  var q = kw.trim();
-  var html = '', total = 0;
-  if(q){
-    var items = DATA.filter(function(it){
-      if(cur!=='all' && it.cat!==cur) return false;
-      if((it.q+' '+strip(it.a)).toLowerCase().indexOf(q.toLowerCase())>=0) return true;
-      return score(it,q)>0;
-    }).sort(function(a,b){return score(b,q)-score(a,q);});
-    total = items.length;
-    if(total){
-      html = '<section class="sec"><div class="sech"><h2>🔎 搜索结果</h2><em>'+total+' 条</em></div>'
-           + items.map(function(it){return qaHtml(it,q);}).join('') + '</section>';
-    }
-  } else {
-    CATS.forEach(function(c){
-      if(c.id==='all') return;
-      if(cur!=='all' && cur!==c.id) return;
-      var items = DATA.filter(function(it){return it.cat===c.id;});
-      if(!items.length) return;
-      total += items.length;
-      html += '<section class="sec" id="sec-'+c.id+'"><div class="sech"><h2>'+c.ico+' '+c.name+'</h2><em>'+items.length+' 条</em></div>'
-            + items.map(function(it){return qaHtml(it,'');}).join('') + '</section>';
-    });
-  }
-  if(!total){
-    html = '<div class="empty">没搜到「'+esc(q)+'」相关的内容<br>换个词试试，或者 <a href="https://timerpro.de5.net/forum.html">去论坛问一句</a></div>';
-  }
-  box.innerHTML = html;
-  Array.prototype.forEach.call(box.querySelectorAll('.qbtn'),function(b){
-    b.onclick=function(){ b.parentNode.classList.toggle('open'); };
-  });
-  if(q){ var first=box.querySelector('.qa'); if(first) first.classList.add('open'); }
+  var h=location.hash||'';
+  var view=document.getElementById('view');
+  var q=document.getElementById('q').value.trim();
+  var m;
+  if(q){ view.innerHTML=viewSearch(q); bindRows(); return; }
+  if(m=h.match(/^#\/c\/([a-z]+)$/)){ view.innerHTML=viewCat(m[1]); bindRows(); window.scrollTo(0,0); return; }
+  if(m=h.match(/^#\/a\/([a-z0-9-]+)$/)){ view.innerHTML=viewArticle(m[1]); bindRows(); bindVote(m[1]); window.scrollTo(0,0); return; }
+  view.innerHTML=viewHome(); bindHome();
 }
-
-function renderCats(){
-  var el=document.getElementById('cats');
-  el.innerHTML = CATS.map(function(c){
-    var n = c.id==='all' ? DATA.length : DATA.filter(function(x){return x.cat===c.id;}).length;
-    return '<button class="catbtn'+(c.id===cur?' on':'')+'" data-cat="'+c.id+'"><i>'+(c.ico||'📚')+'</i>'+c.name+'<span>'+n+'</span></button>';
-  }).join('');
-  Array.prototype.forEach.call(el.querySelectorAll('.catbtn'),function(b){
-    b.onclick=function(){ cur=b.getAttribute('data-cat'); renderCats(); render(); };
+function bindRows(){
+  Array.prototype.forEach.call(document.querySelectorAll('.qrow'),function(b){
+    b.onclick=function(){ var id=b.getAttribute('data-id'); document.getElementById('q').value=''; location.hash='#/a/'+id; };
   });
 }
+function bindHome(){
+  Array.prototype.forEach.call(document.querySelectorAll('.catcard'),function(b){
+    b.onclick=function(){ location.hash='#/c/'+b.getAttribute('data-cat'); };
+  });
+  bindRows();
+  Array.prototype.forEach.call(document.querySelectorAll('.sym'),function(b){
+    b.onclick=function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.sym'),function(x){x.classList.toggle('on',x===b);});
+      var t=TROUBLE.filter(function(x){return x.id===b.getAttribute('data-t');})[0];
+      var box=document.getElementById('checkBox');
+      box.innerHTML='<div class="check on">'+t.steps.map(function(s,i){
+        return '<label class="ci"><input type="checkbox" data-i="'+i+'"><span>'+esc(s)+'</span></label>';
+      }).join('')+'<div style="font-size:11px;color:#5b7c8a;margin-top:10px">挨个排除，做完还是不行就去论坛发帖。</div></div>';
+      Array.prototype.forEach.call(box.querySelectorAll('input'),function(cb){
+        cb.onchange=function(){ cb.parentNode.classList.toggle('done',cb.checked); };
+      });
+    };
+  });
+}
+function bindVote(slug){
+  var upEl=document.querySelector('.fb .up'), dnEl=document.querySelector('.fb .down');
+  fetch(API+'/api/help/vote?slug='+encodeURIComponent(slug)+'&t='+Date.now()).then(function(r){return r.json();}).then(function(d){
+    if(d&&d.ok){ upEl.textContent=d.up||0; dnEl.textContent=d.down||0; }
+  }).catch(function(){});
+  Array.prototype.forEach.call(document.querySelectorAll('.fb button'),function(b){
+    var voted=localStorage.getItem('helpVote:'+slug);
+    if(voted){ b.classList.toggle('on', b.getAttribute('data-vote')===voted); b.disabled=true; }
+    b.onclick=function(){
+      var v=b.getAttribute('data-vote');
+      fetch(API+'/api/help/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:slug,v:parseInt(v,10)})})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d&&d.ok){ upEl.textContent=d.up; dnEl.textContent=d.down; }
+          localStorage.setItem('helpVote:'+slug,v);
+          document.querySelector('.fb .thx').style.display='inline';
+          Array.prototype.forEach.call(document.querySelectorAll('.fb button'),function(x){x.disabled=true;x.classList.toggle('on',x===b);});
+        }).catch(function(){});
+    };
+  });
+}
 
-document.getElementById('hot').innerHTML = HOT.map(function(h){return '<button data-h="'+esc(h)+'">'+esc(h)+'</button>';}).join('');
-Array.prototype.forEach.call(document.querySelectorAll('#hot button'),function(b){
-  b.onclick=function(){ var v=b.getAttribute('data-h'); document.getElementById('q').value=v; kw=v; document.getElementById('clr').style.display='block'; render(); };
+// 搜索
+var qEl=document.getElementById('q');
+var tmr=null;
+qEl.addEventListener('input',function(){ clearTimeout(tmr); tmr=setTimeout(render,120); });
+qEl.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){ qEl.value=''; render(); }
+  if(e.key==='Enter'){ var first=document.querySelector('.qrow'); if(first) first.click(); }
 });
-var qEl=document.getElementById('q'), clr=document.getElementById('clr');
-qEl.addEventListener('input',function(){ kw=qEl.value; clr.style.display=kw?'block':'none'; render(); });
-clr.onclick=function(){ qEl.value=''; kw=''; clr.style.display='none'; render(); qEl.focus(); };
+document.addEventListener('keydown',function(e){
+  if(e.key==='/' && document.activeElement!==qEl && !/input|textarea/i.test(document.activeElement.tagName)){ e.preventDefault(); qEl.focus(); }
+});
+document.getElementById('hot').innerHTML=HOT.map(function(h){return '<button data-q="'+esc(h)+'">'+esc(h)+'</button>';}).join('');
+Array.prototype.forEach.call(document.querySelectorAll('#hot button'),function(b){
+  b.onclick=function(){ qEl.value=b.getAttribute('data-q'); render(); window.scrollTo(0,300); };
+});
 
-renderCats(); render();
+// 状态检测
+function probe(name,url,key,after){
+  var el=document.getElementById(name), t0=Date.now();
+  var ctrl=('AbortController' in window)?new AbortController():null;
+  var timer=setTimeout(function(){ if(ctrl) ctrl.abort(); },7000);
+  fetch(url,{signal:ctrl?ctrl.signal:undefined}).then(function(r){return r.json();}).then(function(d){
+    clearTimeout(timer);
+    var ok = d && (d.ok!==false);
+    el.className='st '+(ok?'ok':'bad');
+    el.innerHTML='<i></i>'+key+' <b>'+(ok?'正常':'异常')+' · '+(Date.now()-t0)+'ms</b>';
+  }).catch(function(){
+    clearTimeout(timer); el.className='st bad'; el.innerHTML='<i></i>'+key+' <b>连不上</b>';
+  });
+}
+probe('stApi',API+'/api/health','接口');
+probe('stForum',API+'/api/forum/threads?limit=4','论坛');
+probe('stWorks',API+'/api/works','作品库');
+
+window.addEventListener('hashchange',render);
+render();
 </script>
 </body>
 </html>
