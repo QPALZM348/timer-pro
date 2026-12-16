@@ -263,7 +263,7 @@ function viewSearch(q){
   return '<div class="secttl">搜索结果 <small>'+items.length+' 条</small></div>'+list;
 }
 function render(){
-  var h=location.hash||'';
+  var h=(location.hash||'').split('?')[0];
   var view=document.getElementById('view');
   var q=document.getElementById('q').value.trim();
   var m;
