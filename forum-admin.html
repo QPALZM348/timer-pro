@@ -67,6 +67,7 @@ button.danger{border-color:#7a2a2a;color:#ff9b9b;background:#2a1113}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmt(ts){if(!ts)return '';var d=new Date(ts);function p(n){return n<10?'0'+n:''+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
   var CATS={talk:'综合讨论',work:'作品展示',issue:'问题反馈',idea:'功能建议'};
+  var CATS={talk:'综合讨论',work:'作品展示',issue:'问题反馈',idea:'功能建议'};
   function key(){return localStorage.getItem('forumAdminKey')||'';}
   function hit(msg){var el=$('hit');el.textContent=msg;el.style.display=msg?'block':'none';}
 
@@ -82,7 +83,7 @@ button.danger{border-color:#7a2a2a;color:#ff9b9b;background:#2a1113}
           return '<div class="item">'
             + '<h3>'+ (r.thread ? esc(r.thread.title) : '（帖子已删除）') +'</h3>'
             + '<div class="meta">'
-            + (r.thread ? '<span>👤 <b>'+esc(r.thread.author)+'</b></span><span class="tag">'+esc(r.thread.cat||'talk')+'</span>' : '')
+            + (r.thread ? '<span>👤 <b>'+esc(r.thread.author)+'</b></span><span class="tag">'+esc(CATS[r.thread.cat]||r.thread.cat||'综合讨论')+'</span>' : '')
             + '<span>🚩 举报人 '+esc(r.by||'匿名')+'</span>'
             + '<span>🕒 '+fmt(r.at)+'</span></div>'
             + (r.reason ? '<div class="reason">举报原因：'+esc(r.reason)+'</div>' : '<div class="reason">举报原因：（未填写）</div>')
@@ -128,7 +129,7 @@ button.danger{border-color:#7a2a2a;color:#ff9b9b;background:#2a1113}
         if(!d.threads.length){ $('threads').innerHTML='<div class="empty">论坛还没有帖子</div>'; return; }
         $('threads').innerHTML=d.threads.map(function(t){
           return '<div class="item"><h3>'+esc(t.title)+'</h3>'
-            + '<div class="meta"><span>👤 <b>'+esc(t.author)+'</b></span><span class="tag">'+esc(t.cat||'talk')+'</span>'
+            + '<div class="meta"><span>👤 <b>'+esc(t.author)+'</b></span><span class="tag">'+esc(CATS[t.cat]||t.cat||'综合讨论')+'</span>'
             + '<span>🕒 '+fmt(t.lastAt)+'</span><span>💬 '+(t.replies||0)+'</span><span>👁 '+(t.views||0)+'</span></div>'
             + '<div class="acts"><button data-open="'+esc(t.id)+'">打开</button>'
             + '<button class="danger" data-del="'+esc(t.id)+'">删除</button></div></div>';
