@@ -2474,7 +2474,17 @@ function openFriends(){
             timeDom.classList.remove('critical');
             if(target==='works' && typeof window.loadWorks==='function') window.loadWorks();
             document.body.classList.toggle('view-works', target==='works');
+            document.body.classList.toggle('view-platforms', target==='platforms');
         };
+    });
+
+    // 其他平台内的站内跳转
+    document.querySelectorAll('[data-goto]').forEach(function(el){
+        el.addEventListener('click', function(e){
+            e.preventDefault();
+            var b = document.querySelector('.tab-btn[data-view="'+el.dataset.goto+'"]');
+            if(b) b.click();
+        });
     });
 
     // 正计时：开始/暂停/重置
@@ -5085,6 +5095,7 @@ function initVipFeatures(){
     <button class="tab-btn" data-view="presets">📋 预设模板</button>
     <button class="tab-btn" data-view="game">🎮 小游戏</button>
     <button class="tab-btn" data-view="works">🧩 作品库</button>
+    <button class="tab-btn" data-view="platforms">🌐 其他平台</button>
     <button class="tab-btn" data-view="setting">⚙️ 设置</button>
 </div>
 
@@ -5477,6 +5488,62 @@ function initVipFeatures(){
         <div class="wk-grid" id="worksGrid"></div>
         <div id="worksState"></div>
         <div class="wk-foot">作品由开发者平台发布，保存在云端 · <a href="https://4kmq2w6tbnr52.doubao.link/app/app_17m1nh2gg52" target="_blank" rel="noopener">自己做一个 →</a></div>
+    </div>
+
+
+    <!-- 其他平台 -->
+    <div class="box" id="platforms">
+        <style>
+            #platforms{max-width:920px;margin:0 auto;text-align:left;}
+            .pf-hero{margin-bottom:16px;}
+            .pf-title{font-size:22px;font-weight:800;color:var(--main-color);text-shadow:0 0 10px var(--main-shadow);letter-spacing:1px;}
+            .pf-sub{font-size:12.5px;color:rgba(255,255,255,.72);margin-top:6px;line-height:1.6;}
+            .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+            .pf-card{background:rgba(0,0,0,.28);border:1px solid var(--border-color);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:8px;transition:.2s;}
+            .pf-card:hover{background:rgba(0,0,0,.42);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.28);}
+            .pf-ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(0,0,0,.35);border:1px solid var(--border-color);}
+            .pf-name{font-size:15px;font-weight:700;color:#fff;}
+            .pf-tag{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.35);border:1px solid var(--border-color);color:rgba(255,255,255,.6);margin-left:7px;vertical-align:middle;font-weight:500;}
+            .pf-desc{font-size:12px;color:rgba(255,255,255,.65);line-height:1.65;min-height:40px;}
+            .pf-btn{margin-top:auto;display:block;text-align:center;text-decoration:none;padding:9px;border-radius:9px;border:1px solid var(--border-color);background:rgba(0,0,0,.25);color:var(--main-color);font-size:13px;cursor:pointer;}
+            .pf-btn:hover{background:rgba(0,0,0,.5);}
+            .pf-btn.pri{background:var(--main-color);border-color:var(--main-color);color:#04222a;font-weight:700;}
+            .pf-foot{margin-top:18px;font-size:12px;color:rgba(255,255,255,.45);text-align:center;}
+            body.view-platforms #time{display:none;}
+            body.view-platforms .wrap-panel{padding-top:26px;}
+            @media(max-width:600px){ .pf-grid{grid-template-columns:1fr;} }
+        </style>
+        <div class="pf-hero">
+            <div class="pf-title">🌐 其他平台</div>
+            <div class="pf-sub">计时器 Pro 在其他地方的入口，点开就能用</div>
+        </div>
+        <div class="pf-grid">
+            <div class="pf-card">
+                <div class="pf-ico">🌐</div>
+                <div class="pf-name">网页版<span class="pf-tag">无需安装</span></div>
+                <div class="pf-desc">就是现在这个页面，手机、电脑、平板打开浏览器就能用，进度存在本地。</div>
+                <a class="pf-btn pri" href="#" data-goto="stopwatch">就在这里使用</a>
+            </div>
+            <div class="pf-card">
+                <div class="pf-ico">🧑‍💻</div>
+                <div class="pf-name">开发者平台<span class="pf-tag">创作工具</span></div>
+                <div class="pf-desc">写小作品、实时预览，一键发布到作品库，登录账号与本站通用。</div>
+                <a class="pf-btn" href="https://4kmq2w6tbnr52.doubao.link/app/app_17m1nh2gg52" target="_blank" rel="noopener">进入平台</a>
+            </div>
+            <div class="pf-card">
+                <div class="pf-ico">📦</div>
+                <div class="pf-name">GitHub 仓库<span class="pf-tag">源码</span></div>
+                <div class="pf-desc">网站源码、提交记录都在这里，发现问题也可以提上来。</div>
+                <a class="pf-btn" href="https://github.com/QPALZM348/timer-pro" target="_blank" rel="noopener">查看仓库</a>
+            </div>
+            <div class="pf-card">
+                <div class="pf-ico">🛰️</div>
+                <div class="pf-name">备用线路<span class="pf-tag">镜像</span></div>
+                <div class="pf-desc">GitHub Pages 镜像，主站打不开时可以试试，国内访问偶尔会慢。</div>
+                <a class="pf-btn" href="https://qpalzm348.github.io/timer-pro/" target="_blank" rel="noopener">备用入口</a>
+            </div>
+        </div>
+        <div class="pf-foot">更多平台陆续接入中</div>
     </div>
 
     <!-- 设置页 -->
