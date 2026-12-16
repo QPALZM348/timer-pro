@@ -78,6 +78,8 @@ a{color:var(--main-color);text-decoration:none;}
 /* 弹窗 */
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.64);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:99990;padding:20px;}
 .mask.show{display:flex;}
+#compose{z-index:99995;}
+#login{z-index:99999;}
 .modal{width:min(740px,100%);max-height:88vh;display:flex;flex-direction:column;background:#081f29;border:1px solid var(--border-color);border-radius:16px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55);}
 .modal.small{width:min(430px,100%);}
 .mhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border-color);}
@@ -117,6 +119,17 @@ a{color:var(--main-color);text-decoration:none;}
 .catsel{display:flex;gap:7px;flex-wrap:wrap;}
 .catsel button{padding:7px 13px;border-radius:999px;border:1px solid var(--border-color);background:rgba(0,0,0,.22);color:rgba(255,255,255,.75);font-size:12.5px;cursor:pointer;}
 .catsel button.on{background:var(--main-color);border-color:var(--main-color);color:#04222a;font-weight:700;}
+.board{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0;font-size:12px;color:rgba(255,255,255,.5);}
+.board .u{padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.24);border:1px solid var(--border-color);color:#bff0ff;}
+.quote{margin:0 0 8px;padding:8px 10px;border-left:3px solid rgba(95,227,255,.45);background:rgba(95,227,255,.07);border-radius:0 8px 8px 0;font-size:12px;color:rgba(255,255,255,.62);}
+.quote b{color:#8ee9ff;}
+.edited{font-size:11px;color:rgba(255,255,255,.35);margin-left:6px;}
+.bar button.sub{padding:10px 15px;border-radius:10px;border:1px solid var(--border-color);background:rgba(0,0,0,.24);color:var(--main-color);font-size:13px;cursor:pointer;}
+.bar button.sub:hover{background:rgba(0,0,0,.42);}
+.bar button.sub.on{background:rgba(95,227,255,.18);border-color:var(--main-color);}
+.quote-bar{display:none;align-items:center;gap:8px;font-size:11.5px;color:rgba(255,255,255,.6);background:rgba(95,227,255,.08);border:1px solid rgba(95,227,255,.2);border-radius:8px;padding:7px 10px;margin-bottom:8px;}
+.quote-bar b{color:#8ee9ff;}
+.quote-bar span.x{margin-left:auto;cursor:pointer;color:rgba(255,255,255,.5);}
 @media(max-width:600px){
   .mask{padding:0;align-items:flex-end;}
   .modal{max-height:92vh;border-radius:16px 16px 0 0;border:0;}
@@ -156,6 +169,7 @@ a{color:var(--main-color);text-decoration:none;}
       <div class="stat"><span>回复</span><b id="stReplies">-</b></div>
       <div class="stat"><span>今日新帖</span><b id="stToday">-</b></div>
     </div>
+    <div class="board" id="board"></div>
   </div>
 
   <div class="bar">
@@ -165,6 +179,7 @@ a{color:var(--main-color);text-decoration:none;}
       <option value="new">最新发布</option>
       <option value="hot">最热</option>
     </select>
+    <button class="sub" id="myBtn">👤 我的帖子</button>
     <button class="pri" id="newBtn">✍️ 发帖</button>
   </div>
 
@@ -184,7 +199,7 @@ a{color:var(--main-color);text-decoration:none;}
 <!-- 发帖 -->
 <div class="mask" id="compose">
   <div class="modal">
-    <div class="mhead"><div class="t">✍️ 发新帖</div><button data-close="compose">关闭</button></div>
+    <div class="mhead"><div class="t" id="cTitle">✍️ 发新帖</div><button data-close="compose">关闭</button></div>
     <div class="mbody">
       <div class="label">选个分类</div>
       <div class="catsel" id="catSel">
@@ -209,11 +224,14 @@ a{color:var(--main-color);text-decoration:none;}
 <!-- 详情 -->
 <div class="mask" id="detail">
   <div class="modal">
-    <div class="mhead"><div class="t" id="dTitle">帖子</div><button id="delBtn" style="display:none;color:#ff8f8f">删除</button><button data-close="detail">关闭</button></div>
+    <div class="mhead"><div class="t" id="dTitle">帖子</div><button id="editBtn" style="display:none">编辑</button><button id="shareBtn">分享</button><button id="reportBtn">举报</button><button id="delBtn" style="display:none;color:#ff8f8f">删除</button><button data-close="detail">关闭</button></div>
     <div class="mbody" id="dBody"></div>
-    <div class="mfoot">
-      <input class="inp" id="replyInput" maxlength="2000" placeholder="写回复（需登录）">
-      <button class="btn" id="replyBtn">发送</button>
+    <div class="mfoot" style="flex-direction:column">
+      <div class="quote-bar" id="quoteBar"><span>↪ 回复 <b id="quoteWho"></b>：<i id="quoteTxt" style="font-style:normal;color:rgba(255,255,255,.5)"></i></span><span class="x" id="quoteX">✕</span></div>
+      <div style="display:flex;gap:8px;width:100%">
+        <input class="inp" id="replyInput" maxlength="2000" placeholder="写回复（需登录）">
+        <button class="btn" id="replyBtn">发送</button>
+      </div>
     </div>
   </div>
 </div>
@@ -245,8 +263,9 @@ a{color:var(--main-color);text-decoration:none;}
   var API = 'https://timerapi.de5.net';
   var CATS = {talk:'综合讨论', work:'作品展示', issue:'问题反馈', idea:'功能建议'};
   function $(id){ return document.getElementById(id); }
-  var state = {cat:'', q:'', sort:'active', offset:0, total:0, loaded:[]};
+  var state = {cat:'', q:'', sort:'active', author:'', offset:0, total:0, loaded:[], page:[]};
   var current = null, afterLogin = null, composeCat = 'talk', searchTimer = null;
+  var editId = null, quote = null;
 
   function esc(v){
     return String(v==null?'':v).replace(/[&<>"']/g, function(c){
@@ -294,38 +313,47 @@ a{color:var(--main-color);text-decoration:none;}
       + '<div class="meta">'
       + '<span>👤 <b>'+esc(t.author)+'</b></span>'
       + '<span>🕒 '+ago(t.lastAt)+'</span>'
-      + '<span>👁 '+ (t.views||0) +'</span>'
-      + '<span>💬 '+ (t.replies||0) +'</span>'
-      + '<span>👍 '+ (t.likes||0) +'</span>'
+      + '<span>👁 '+(t.views||0)+'</span>'
+      + '<span>💬 '+(t.replies||0)+'</span>'
+      + '<span>👍 '+(t.likes||0)+'</span>'
       + '</div></div>';
   }
 
-  function renderList(reset){
+  function renderList(){
     var box = $('list');
-    if(reset){ state.loaded = []; box.innerHTML = ''; }
-    if(!state.loaded.length && (!state.page || !state.page.length)){
+    if(!state.loaded.length){
       box.innerHTML = '<div class="empty"><div class="big">💬</div>'
-        + (state.q ? '没搜到相关帖子<br><span style="font-size:12px;opacity:.62">换个词试试</span>' : '还没有帖子<br><span style="font-size:12px;opacity:.62">点「发帖」聊第一句</span>')
+        + (state.q ? '没搜到相关帖子<br><span style="font-size:12px;opacity:.62">换个词试试</span>'
+          : (state.author ? '你还没发过帖子<br><span style="font-size:12px;opacity:.62">点「发帖」写第一篇</span>'
+          : '还没有帖子<br><span style="font-size:12px;opacity:.62">点「发帖」聊第一句</span>'))
         + '</div>';
       $('moreBtn').style.display = 'none';
       return;
     }
     box.innerHTML = state.loaded.map(card).join('');
     Array.prototype.forEach.call(box.querySelectorAll('.row'), function(el){
-      el.onclick = function(){ openThread(el.getAttribute('data-id')); };
+      el.onclick = function(){ openThread(el.getAttribute('data-id'), true); };
     });
     $('moreBtn').style.display = state.loaded.length < state.total ? 'block' : 'none';
   }
 
+  function renderBoard(top){
+    if(!top || !top.length){ $('board').innerHTML = ''; return; }
+    $('board').innerHTML = '<span>🔥 活跃榜</span>' + top.map(function(u,i){
+      return '<span class="u">'+(i+1)+'. '+esc(u.author)+' · '+u.score+'</span>';
+    }).join('');
+  }
+
   function load(reset){
-    if(reset){ state.offset = 0; }
+    if(reset) state.offset = 0;
     var url = API+'/api/forum/threads?sort='+encodeURIComponent(state.sort)
       + '&offset='+state.offset+'&limit=12&t='+Date.now()
       + (state.cat ? '&cat='+encodeURIComponent(state.cat) : '')
+      + (state.author ? '&author='+encodeURIComponent(state.author) : '')
       + (state.q ? '&q='+encodeURIComponent(state.q) : '');
     if(reset){
       var cached = null;
-      if(!state.cat && !state.q){
+      if(!state.cat && !state.q && !state.author){
         try{ cached = JSON.parse(sessionStorage.getItem('fmCache2')||'null'); }catch(e){}
       }
       if(cached && cached.threads && cached.threads.length){
@@ -335,8 +363,9 @@ a{color:var(--main-color);text-decoration:none;}
           $('stThreads').textContent = cached.stats.threads;
           $('stReplies').textContent = cached.stats.replies;
           $('stToday').textContent = cached.stats.today;
+          renderBoard(cached.stats.top);
         }
-        renderList(false);
+        renderList();
       }else{
         $('list').innerHTML = '<div class="empty">加载中…</div>';
       }
@@ -352,9 +381,10 @@ a{color:var(--main-color);text-decoration:none;}
         $('stThreads').textContent = d.stats.threads;
         $('stReplies').textContent = d.stats.replies;
         $('stToday').textContent = d.stats.today;
+        renderBoard(d.stats.top);
       }
-      renderList(false);
-      if(!state.cat && !state.q){
+      renderList();
+      if(!state.cat && !state.q && !state.author){
         try{ sessionStorage.setItem('fmCache2', JSON.stringify({threads:state.loaded.slice(0,12), total:state.total, stats:d.stats})); }catch(e){}
       }
     }).catch(function(){
@@ -362,11 +392,21 @@ a{color:var(--main-color);text-decoration:none;}
     });
   }
 
-  function openThread(id){
+  function setUrl(id){
+    try{
+      var u = id ? ('?p='+encodeURIComponent(id)) : location.pathname;
+      history.replaceState(null, '', u);
+    }catch(e){}
+  }
+
+  function openThread(id, push){
     $('dTitle').textContent = '加载中…';
     $('dBody').innerHTML = '';
     $('delBtn').style.display = 'none';
+    $('editBtn').style.display = 'none';
+    clearQuote();
     show('detail');
+    if(push) setUrl(id);
     var u = me();
     var url = API+'/api/forum/thread?id='+encodeURIComponent(id)+'&inc=1&t='+Date.now()
       + (u ? '&account='+encodeURIComponent(u.account) : '');
@@ -377,10 +417,15 @@ a{color:var(--main-color);text-decoration:none;}
         return;
       }
       current = d.thread;
+      var mine = !!(u && u.account === d.thread.author);
       $('dTitle').textContent = CATS[d.thread.cat] || '帖子';
+      $('editBtn').style.display = mine ? 'inline-block' : 'none';
+      $('delBtn').style.display = mine ? 'inline-block' : 'none';
       var html = '<div class="post-head"><div class="avatar">'+esc((d.thread.author||'?').slice(0,1).toUpperCase())+'</div>'
         + '<div><div style="font-size:13px;color:#7fe3ff;font-weight:600">'+esc(d.thread.author)+'</div>'
-        + '<div style="font-size:11px;color:rgba(255,255,255,.42)">'+fmt(d.thread.createdAt)+' · 浏览 '+(d.thread.views||0)+'</div></div></div>'
+        + '<div style="font-size:11px;color:rgba(255,255,255,.42)">'+fmt(d.thread.createdAt)
+        + (d.thread.editedAt ? '<span class="edited">已编辑</span>' : '')
+        + ' · 浏览 '+(d.thread.views||0)+'</div></div></div>'
         + '<div class="post-title">'+esc(d.thread.title)+'</div>'
         + '<div class="content">'+esc(d.thread.content)+'</div>'
         + '<div class="post-bar">'
@@ -392,23 +437,43 @@ a{color:var(--main-color);text-decoration:none;}
         html += '<div style="font-size:12px;color:rgba(255,255,255,.42);padding:16px 0">还没有人回复，来抢个沙发</div>';
       }else{
         html += d.replies.map(function(r, i){
+          var q = r.quote ? '<div class="quote"><b>'+esc(r.quote.author)+'</b>：'+esc(r.quote.content)+'</div>' : '';
           return '<div class="reply"><div class="num">'+(i+1)+'</div><div class="body">'
             + '<div><span class="rwho">'+esc(r.author)+'</span>'
             + (r.author === d.thread.author ? '<span class="op">楼主</span>' : '')
             + '<span class="when">'+ago(r.createdAt)+'</span></div>'
+            + q
             + '<div class="txt">'+esc(r.content)+'</div>'
-            + '<div class="acts"><span data-like="reply" data-rid="'+esc(r.id)+'">👍 <b>'+(r.likes||0)+'</b>'+(r.liked?' 已赞':'')+'</span></div>'
-            + '</div></div>';
+            + '<div class="acts">'
+            + '<span data-like="reply" data-rid="'+esc(r.id)+'">👍 <b>'+(r.likes||0)+'</b>'+(r.liked?' 已赞':'')+'</span>'
+            + '<span data-quote="'+esc(r.id)+'">↪ 回复</span>'
+            + '</div></div></div>';
         }).join('');
       }
       $('dBody').innerHTML = html;
-      $('delBtn').style.display = (u && u.account === d.thread.author) ? 'inline-block' : 'none';
       Array.prototype.forEach.call($('dBody').querySelectorAll('[data-like]'), function(el){
         el.onclick = function(){ like(el.getAttribute('data-like'), el.getAttribute('data-rid')); };
+      });
+      Array.prototype.forEach.call($('dBody').querySelectorAll('[data-quote]'), function(el){
+        el.onclick = function(){
+          var rid = el.getAttribute('data-quote');
+          var r = (d.replies||[]).filter(function(x){ return x.id === rid; })[0];
+          if(!r) return;
+          quote = {author:r.author, content:r.content.slice(0,120)};
+          $('quoteWho').textContent = r.author;
+          $('quoteTxt').textContent = r.content.slice(0,40) + (r.content.length>40?'…':'');
+          $('quoteBar').style.display = 'flex';
+          $('replyInput').focus();
+        };
       });
     }).catch(function(){
       $('dBody').innerHTML = '<div class="empty">加载失败，请重试</div>';
     });
+  }
+
+  function clearQuote(){
+    quote = null;
+    $('quoteBar').style.display = 'none';
   }
 
   function like(kind, rid){
@@ -417,7 +482,7 @@ a{color:var(--main-color);text-decoration:none;}
     if(!current) return;
     post('/api/forum/like', {account:u.account, password:u.password, id:current.id, replyId: rid||''})
       .then(function(r){
-        if(r && r.ok){ openThread(current.id); load(true); }
+        if(r && r.ok){ openThread(current.id, false); load(true); }
         else if(r && r.needLogin){ needLogin(function(){ like(kind, rid); }); }
       }).catch(function(){});
   }
@@ -469,6 +534,27 @@ a{color:var(--main-color);text-decoration:none;}
     });
   }
 
+  function openCompose(edit){
+    editId = edit ? current.id : null;
+    $('cTitle').textContent = edit ? '✏️ 编辑帖子' : '✍️ 发新帖';
+    $('publishBtn').textContent = edit ? '保存' : '发布';
+    $('hit').style.display = 'none';
+    if(edit){
+      $('title').value = current.title;
+      $('content').value = current.content;
+      composeCat = current.cat || 'talk';
+    }else{
+      $('title').value = '';
+      $('content').value = '';
+    }
+    $('tCount').textContent = $('title').value.length;
+    $('cCount').textContent = $('content').value.length;
+    Array.prototype.forEach.call($('catSel').querySelectorAll('button'), function(x){
+      x.classList.toggle('on', x.getAttribute('data-cat') === composeCat);
+    });
+    show('compose');
+  }
+
   function publish(){
     var u = me();
     if(!u){ needLogin(publish); return; }
@@ -479,18 +565,20 @@ a{color:var(--main-color);text-decoration:none;}
     if(!content){ hit.textContent='内容不能为空'; hit.style.display='block'; return; }
     hit.style.display = 'none';
     var btn = $('publishBtn');
-    btn.disabled = true; btn.textContent = '发布中…';
-    post('/api/forum/thread', {account:u.account, password:u.password, title:title, content:content, cat:composeCat}).then(function(r){
-      btn.disabled = false; btn.textContent = '发布';
+    btn.disabled = true; btn.textContent = '提交中…';
+    var isEdit = !!editId;
+    var payload = {account:u.account, password:u.password, title:title, content:content, cat:composeCat};
+    if(isEdit) payload.id = editId;
+    post(isEdit ? '/api/forum/edit' : '/api/forum/thread', payload).then(function(r){
+      btn.disabled = false; btn.textContent = isEdit ? '保存' : '发布';
       if(r && r.ok){
-        $('title').value=''; $('content').value='';
-        $('tCount').textContent='0'; $('cCount').textContent='0';
         hide('compose');
-        state.cat=''; resetChips(); load(true);
+        if(isEdit){ editId = null; openThread(current.id, false); load(true); }
+        else { state.cat=''; resetChips(); load(true); }
       }else if(r && r.needLogin){ needLogin(publish); }
-      else{ hit.textContent = (r&&r.msg)||'发布失败'; hit.style.display='block'; }
+      else{ hit.textContent = (r&&r.msg)||'提交失败'; hit.style.display='block'; }
     }).catch(function(){
-      btn.disabled = false; btn.textContent = '发布';
+      btn.disabled = false; btn.textContent = isEdit ? '保存' : '发布';
       hit.textContent = '网络异常，请重试'; hit.style.display = 'block';
     });
   }
@@ -504,15 +592,16 @@ a{color:var(--main-color);text-decoration:none;}
     if(!txt){ input.focus(); return; }
     var btn = $('replyBtn');
     btn.disabled = true; btn.textContent = '发送中…';
-    post('/api/forum/reply', {account:u.account, password:u.password, id:current.id, content:txt}).then(function(r){
-      btn.disabled = false; btn.textContent = '发送';
-      if(r && r.ok){ input.value=''; openThread(current.id); load(true); }
-      else if(r && r.needLogin){ needLogin(reply); }
-      else alert((r&&r.msg)||'回复失败');
-    }).catch(function(){
-      btn.disabled = false; btn.textContent = '发送';
-      alert('网络异常，请重试');
-    });
+    post('/api/forum/reply', {account:u.account, password:u.password, id:current.id, content:txt, quote:quote})
+      .then(function(r){
+        btn.disabled = false; btn.textContent = '发送';
+        if(r && r.ok){ input.value=''; clearQuote(); openThread(current.id, false); load(true); }
+        else if(r && r.needLogin){ needLogin(reply); }
+        else alert((r&&r.msg)||'回复失败');
+      }).catch(function(){
+        btn.disabled = false; btn.textContent = '发送';
+        alert('网络异常，请重试');
+      });
   }
 
   function del(){
@@ -520,9 +609,30 @@ a{color:var(--main-color);text-decoration:none;}
     if(!u || !current) return;
     if(!confirm('确定删除这篇帖子？')) return;
     post('/api/forum/delete', {account:u.account, password:u.password, id:current.id}).then(function(r){
-      if(r && r.ok){ hide('detail'); current=null; load(true); }
+      if(r && r.ok){ hide('detail'); current=null; setUrl(''); load(true); }
       else alert((r&&r.msg)||'删除失败');
     }).catch(function(){ alert('网络异常，请重试'); });
+  }
+
+  function share(){
+    if(!current) return;
+    var link = 'https://timerpro.de5.net/forum.html?p=' + encodeURIComponent(current.id);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(function(){ alert('链接已复制：\n'+link); }, function(){ prompt('复制这个链接', link); });
+    }else{
+      prompt('复制这个链接', link);
+    }
+  }
+
+  function report(){
+    var u = me();
+    if(!u){ needLogin(report); return; }
+    if(!current) return;
+    var reason = prompt('举报原因（可留空）', '');
+    if(reason === null) return;
+    post('/api/forum/report', {account:u.account, password:u.password, id:current.id, reason:reason})
+      .then(function(r){ alert((r && r.msg) || '已提交'); })
+      .catch(function(){ alert('网络异常，请重试'); });
   }
 
   function resetChips(){
@@ -531,16 +641,22 @@ a{color:var(--main-color);text-decoration:none;}
     });
   }
 
-  // 事件绑定
-  $('newBtn').onclick = function(){
-    $('hit').style.display='none';
-    if(!me()){ needLogin(function(){ show('compose'); }); return; }
-    show('compose');
+  $('newBtn').onclick = function(){ if(!me()){ needLogin(function(){ openCompose(false); }); return; } openCompose(false); };
+  $('myBtn').onclick = function(){
+    var u = me();
+    if(!u){ needLogin(function(){ $('myBtn').click(); }); return; }
+    state.author = state.author ? '' : u.account;
+    $('myBtn').classList.toggle('on', !!state.author);
+    load(true);
   };
   $('moreBtn').onclick = function(){ load(false); };
   $('publishBtn').onclick = publish;
   $('replyBtn').onclick = reply;
   $('delBtn').onclick = del;
+  $('shareBtn').onclick = share;
+  $('reportBtn').onclick = report;
+  $('editBtn').onclick = function(){ if(current) openCompose(true); };
+  $('quoteX').onclick = clearQuote;
   $('loginBtn').onclick = doLogin;
   $('q').addEventListener('input', function(){
     clearTimeout(searchTimer);
@@ -560,14 +676,23 @@ a{color:var(--main-color);text-decoration:none;}
   $('content').addEventListener('input', function(){ $('cCount').textContent = $('content').value.length; });
   $('replyInput').addEventListener('keydown', function(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); reply(); } });
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function(b){
-    b.onclick = function(){ hide(b.getAttribute('data-close')); };
+    b.onclick = function(){
+      var id = b.getAttribute('data-close');
+      hide(id);
+      if(id === 'detail'){ setUrl(''); current = null; }
+    };
   });
   Array.prototype.forEach.call(document.querySelectorAll('.mask'), function(m){
-    m.addEventListener('click', function(e){ if(e.target===m) m.classList.remove('show'); });
+    m.addEventListener('click', function(e){ if(e.target===m){ m.classList.remove('show'); if(m.id==='detail'){ setUrl(''); current=null; } } });
   });
 
   updateWho();
   load(true);
+
+  // 直达帖子
+  var pid = '';
+  try{ pid = new URLSearchParams(location.search).get('p') || ''; }catch(e){}
+  if(pid) setTimeout(function(){ openThread(pid, false); }, 260);
 })();
 </script>
 </body>
