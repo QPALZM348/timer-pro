@@ -8751,5 +8751,136 @@ document.addEventListener('DOMContentLoaded', function(){
     }
 })();
 </script>
+
+<script>
+/* ===== 好友社交 / 成长积分：补全缺失功能（世界时钟、排行榜、动态、每日任务） ===== */
+(function(){
+  var TZ_NAMES = (function(){
+    var map={}, sel=document.getElementById('timezoneSelect');
+    if(sel){ for(var i=0;i<sel.options.length;i++) map[sel.options[i].value]=sel.options[i].textContent; }
+    return map;
+  })();
+  var WC_KEY='worldClockCities';
+  function wcLoad(){ try{ var a=JSON.parse(localStorage.getItem(WC_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function wcSave(a){ try{ localStorage.setItem(WC_KEY, JSON.stringify(a)); }catch(e){} }
+  function fmtTZ(tz){
+    try{
+      return new Intl.DateTimeFormat('zh-CN',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,
+        weekday:'short',month:'2-digit',day:'2-digit'}).format(new Date());
+    }catch(e){ return '--:--:--'; }
+  }
+  function renderWC(){
+    var box=document.getElementById('worldClockList'); if(!box) return;
+    var list=wcLoad();
+    if(!list.length){ box.innerHTML='<p style="color:#8aa0b6;text-align:center;padding:16px 0;">选一个城市点「添加」</p>'; return; }
+    var html='';
+    list.forEach(function(tz){
+      html+='<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);">'
+          + '<span style="flex:1;color:#cfe6ff;font-size:14px;">'+(TZ_NAMES[tz]||tz)+'</span>'
+          + '<span style="font-family:ui-monospace,Consolas,monospace;font-size:17px;color:#6ad0ff;">'+fmtTZ(tz)+'</span>'
+          + '<button data-del="'+tz+'" style="border:0;background:transparent;color:#ff6b6b;font-size:16px;cursor:pointer;">×</button>'
+          + '</div>';
+    });
+    box.innerHTML=html;
+    box.querySelectorAll('[data-del]').forEach(function(b){
+      b.onclick=function(){ var t=b.getAttribute('data-del'); wcSave(wcLoad().filter(function(x){return x!==t;})); renderWC(); };
+    });
+  }
+  window.initWorldClock=function(){
+    if(!wcLoad().length) wcSave(['Asia/Shanghai','America/New_York']);
+    renderWC();
+    var btn=document.getElementById('addClockBtn');
+    if(btn && !btn.__bound){
+      btn.__bound=true;
+      btn.onclick=function(){
+        var tz=document.getElementById('timezoneSelect').value, list=wcLoad();
+        if(list.indexOf(tz)<0){ list.push(tz); wcSave(list); }
+        renderWC();
+      };
+    }
+    if(!window.__wcTimer) window.__wcTimer=setInterval(function(){
+      var m=document.getElementById('worldClockModal');
+      if(m && !m.classList.contains('hidden')) renderWC();
+    },1000);
+  };
+
+  /* ---- 每日任务（按真实计时记录算） ---- */
+  function parseMinutes(result){
+    var s=String(result||''), m;
+    if((m=s.match(/(\d+)\s*时\s*(\d+)\s*分\s*(\d+)\s*秒/))) return (+m[1])*60+(+m[2])+(+m[3])/60;
+    if((m=s.match(/^(\d+):(\d+):(\d+)/))) return (+m[1])*60+(+m[2])+(+m[3])/60;
+    if((m=s.match(/^(\d+):(\d+)$/))) return (+m[1])+(+m[2])/60;
+    return 0;
+  }
+  function todayHist(){
+    var h=[]; try{ h=JSON.parse(localStorage.getItem('timerHistory')||'[]'); }catch(e){}
+    var d=new Date(); d.setHours(0,0,0,0); var t0=d.getTime();
+    return h.filter(function(x){ return (x.timestamp||0)>=t0; });
+  }
+  window.loadDailyTasks=function(){
+    var box=document.getElementById('tasksList'); if(!box) return;
+    var h=todayHist(), mins=h.reduce(function(a,x){return a+parseMinutes(x.result);},0);
+    var cnt=h.length, cd=h.filter(function(x){return x.type==='倒计时';}).length;
+    var tasks=[
+      {t:'今天专注满 25 分钟', ok:mins>=25, p:Math.min(100,Math.round(mins/25*100)), d:Math.floor(mins)+' / 25 分钟'},
+      {t:'完成 3 次计时', ok:cnt>=3, p:Math.min(100,Math.round(cnt/3*100)), d:cnt+' / 3 次'},
+      {t:'用过一次倒计时', ok:cd>=1, p:cd?100:0, d:cd?('已用 '+cd+' 次'):'还没用'}
+    ];
+    var done=tasks.filter(function(x){return x.ok;}).length;
+    var html='<div style="font-size:13px;color:#8aa0b6;margin-bottom:12px;">今日完成 '+done+' / 3 项</div>';
+    tasks.forEach(function(x){
+      html+='<div style="margin-bottom:10px;padding:12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);">'
+          + '<div style="display:flex;justify-content:space-between;font-size:14px;color:'+(x.ok?'#69db7c':'#dbe7f3')+';">'
+          + '<span>'+(x.ok?'✅ ':'⬜ ')+x.t+'</span><span style="font-size:12px;color:#8aa0b6;">'+x.d+'</span></div>'
+          + '<div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden;">'
+          + '<div style="height:100%;width:'+x.p+'%;background:linear-gradient(90deg,#3ea6ff,#69db7c);"></div></div>'
+          + '</div>';
+    });
+    box.innerHTML=html;
+  };
+
+  /* ---- 好友排行榜 ---- */
+  window.loadRankings=function(){
+    var box=document.getElementById('rankList'); if(!box) return;
+    var fs=[]; try{ fs=JSON.parse(localStorage.getItem('计时器好友列表')||'[]'); }catch(e){}
+    if(!fs.length){
+      box.innerHTML='<p style="color:#8aa0b6;text-align:center;padding:26px 0;line-height:1.8;">还没有好友<br><span style="font-size:12px;">去「好友列表」加两个，才有得比</span></p>';
+      return;
+    }
+    var arr=fs.slice().sort(function(a,b){ return (b.minutes||0)-(a.minutes||0); });
+    var html='';
+    arr.forEach(function(f,i){
+      var medal=['🥇','🥈','🥉'][i]||('#'+(i+1));
+      html+='<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);">'
+          + '<span style="width:30px;text-align:center;">'+medal+'</span>'
+          + '<span style="flex:1;color:#dbe7f3;">'+String(f.name||'好友')+'</span>'
+          + '<span style="color:#8aa0b6;font-size:13px;">'+(f.minutes?f.minutes+' 分钟':'暂无记录')+'</span>'
+          + '</div>';
+    });
+    box.innerHTML=html;
+  };
+
+  /* ---- 好友动态（用本机真实计时记录） ---- */
+  window.loadFriendFeed=function(){
+    var box=document.getElementById('feedList'); if(!box) return;
+    var h=[]; try{ h=JSON.parse(localStorage.getItem('timerHistory')||'[]'); }catch(e){}
+    if(!h.length){
+      box.innerHTML='<p style="color:#8aa0b6;text-align:center;padding:26px 0;line-height:1.8;">还没有动态<br><span style="font-size:12px;">完成一次计时，这里就会出现记录</span></p>';
+      return;
+    }
+    var html='';
+    h.slice(-8).reverse().forEach(function(x){
+      var d=new Date(x.timestamp||Date.now());
+      var t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+      html+='<div style="padding:10px 12px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);">'
+          + '<div style="font-size:13px;color:#6ad0ff;margin-bottom:4px;">我 · '+String(x.type||'计时')+'</div>'
+          + '<div style="font-size:14px;color:#dbe7f3;">'+String(x.result||'')+'</div>'
+          + '<div style="font-size:11px;color:#6b7f96;margin-top:4px;">'+t+'</div>'
+          + '</div>';
+    });
+    box.innerHTML=html;
+  };
+})();
+</script>
 </body>
 </html>
