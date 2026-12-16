@@ -127,9 +127,16 @@ function tokens(q){
   return t;
 }
 function score(it,q){
-  var hay=(it.q+' '+strip(it.a)).toLowerCase();
+  var ql=String(q).toLowerCase();
+  var title=String(it.q).toLowerCase();
+  var hay=(title+' '+strip(it.a)).toLowerCase();
   var n=0;
-  tokens(q).forEach(function(t){ if(t && hay.indexOf(t)>=0) n++; });
+  if(title.indexOf(ql)>=0) n+=10;
+  tokens(q).forEach(function(t){
+    if(!t) return;
+    if(title.indexOf(t)>=0) n+=3;
+    else if(hay.indexOf(t)>=0) n+=1;
+  });
   return n;
 }
 function hl(text, q){
