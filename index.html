@@ -2456,6 +2456,7 @@ function openFriends(){
             if(typeof resetProgressRed === 'function') resetProgressRed();
             timeDom.classList.remove('critical');
             if(target==='works' && typeof window.loadWorks==='function') window.loadWorks();
+            document.body.classList.toggle('view-works', target==='works');
         };
     });
 
@@ -5388,38 +5389,75 @@ function initVipFeatures(){
     <!-- 作品库 -->
     <div class="box" id="works">
         <style>
-            #works{max-width:900px;margin:0 auto;}
-            .works-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
-            .works-title{font-size:19px;font-weight:700;color:var(--main-color);text-shadow:0 0 8px var(--main-shadow);}
-            .works-sub{font-size:12.5px;color:rgba(255,255,255,.72);margin-bottom:16px;line-height:1.7;}
-            .works-tools{display:flex;gap:8px;margin-left:auto;}
-            .works-tools button{padding:7px 14px;font-size:13px;border-radius:8px;border:1px solid var(--border-color);background:rgba(0,0,0,.25);color:var(--main-color);cursor:pointer;}
-            .works-tools button:hover{background:rgba(0,0,0,.4);}
-            .works-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
-            .work-card{background:rgba(0,0,0,.28);border:1px solid var(--border-color);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:.2s;text-align:left;}
-            .work-card:hover{background:rgba(0,0,0,.4);transform:translateY(-2px);}
-            .work-name{font-weight:700;color:#fff;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-            .work-desc{font-size:12px;color:rgba(255,255,255,.66);line-height:1.6;min-height:19px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
-            .work-meta{font-size:11px;color:rgba(255,255,255,.5);}
-            .work-acts{display:flex;gap:6px;margin-top:2px;}
-            .work-acts button{flex:1;padding:7px 8px;font-size:12.5px;border-radius:7px;border:1px solid var(--border-color);background:rgba(0,0,0,.25);color:var(--main-color);cursor:pointer;}
-            .work-acts button:hover{background:rgba(0,0,0,.5);}
-            .works-state{text-align:center;color:rgba(255,255,255,.7);font-size:13px;padding:44px 10px;}
-            .works-link{display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-size:12.5px;color:var(--main-color);text-decoration:none;border:1px dashed var(--border-color);padding:9px 14px;border-radius:9px;background:rgba(0,0,0,.18);}
-            .works-link:hover{background:rgba(0,0,0,.35);}
+            #works{max-width:920px;margin:0 auto;text-align:left;}
+            .wk-hero{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+            .wk-title{font-size:22px;font-weight:800;color:var(--main-color);text-shadow:0 0 10px var(--main-shadow);letter-spacing:1px;}
+            .wk-sub{font-size:12.5px;color:rgba(255,255,255,.72);margin-top:5px;line-height:1.6;}
+            .wk-stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+            .wk-stat{background:rgba(0,0,0,.25);border:1px solid var(--border-color);border-radius:9px;padding:7px 12px;font-size:12px;color:rgba(255,255,255,.85);}
+            .wk-stat b{color:var(--main-color);font-size:14px;margin:0 2px;}
+            .wk-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+            .wk-bar input{flex:1;min-width:170px;padding:10px 13px;border-radius:9px;border:1px solid var(--border-color);background:rgba(0,0,0,.25);color:#fff;font-size:13px;outline:none;}
+            .wk-bar input::placeholder{color:rgba(255,255,255,.45);}
+            .wk-bar input:focus{border-color:var(--main-color);}
+            .wk-bar select{padding:10px 12px;border-radius:9px;border:1px solid var(--border-color);background:rgba(0,0,0,.35);color:#fff;font-size:13px;outline:none;}
+            .wk-bar button{padding:10px 16px;border-radius:9px;border:1px solid var(--border-color);background:rgba(0,0,0,.25);color:var(--main-color);font-size:13px;cursor:pointer;}
+            .wk-bar button:hover{background:rgba(0,0,0,.45);}
+            .wk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+            .wk-card{background:rgba(0,0,0,.28);border:1px solid var(--border-color);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;transition:.2s;}
+            .wk-card:hover{background:rgba(0,0,0,.42);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.28);}
+            .wk-top{display:flex;align-items:center;gap:9px;}
+            .wk-ico{width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#04222a;background:linear-gradient(135deg,var(--main-color),rgba(255,255,255,.8));}
+            .wk-name{font-weight:700;color:#fff;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+            .wk-desc{font-size:12px;color:rgba(255,255,255,.65);line-height:1.6;min-height:19px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+            .wk-meta{font-size:11px;color:rgba(255,255,255,.48);}
+            .wk-acts{display:flex;gap:6px;margin-top:auto;}
+            .wk-acts button{flex:1;padding:7px 8px;font-size:12.5px;border-radius:8px;border:1px solid var(--border-color);background:rgba(0,0,0,.25);color:var(--main-color);cursor:pointer;}
+            .wk-acts button:hover{background:rgba(0,0,0,.5);}
+            .wk-acts button.pri{background:var(--main-color);border-color:var(--main-color);color:#04222a;font-weight:700;}
+            .wk-empty{border:1.5px dashed var(--border-color);border-radius:14px;padding:46px 20px;text-align:center;color:rgba(255,255,255,.75);}
+            .wk-empty .big{font-size:34px;margin-bottom:10px;opacity:.85;}
+            .wk-empty .tip{font-size:12.5px;color:rgba(255,255,255,.55);margin-top:8px;}
+            .wk-cta{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:13px;color:var(--main-color);text-decoration:none;border:1px solid var(--border-color);background:rgba(0,0,0,.25);padding:9px 16px;border-radius:9px;}
+            .wk-cta:hover{background:rgba(0,0,0,.45);}
+            .wk-foot{margin-top:22px;text-align:center;font-size:12px;color:rgba(255,255,255,.55);line-height:1.9;}
+            .wk-foot a{color:var(--main-color);text-decoration:none;}
+            .wk-modal{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.8);padding:20px;display:none;align-items:center;justify-content:center;}
+            .wk-modal.show{display:flex;}
+            .wk-modal-box{width:min(1100px,100%);height:100%;max-height:100%;background:#0b0f14;border:1px solid var(--border-color);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6);}
+            .wk-modal-head{height:46px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.1);color:#fff;font-size:13.5px;font-weight:700;}
+            .wk-modal-head .sp{flex:1;}
+            .wk-modal-head button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:12.5px;cursor:pointer;}
+            .wk-modal-head button:hover{background:rgba(255,255,255,.14);}
+            .wk-modal iframe{flex:1;width:100%;border:0;background:#fff;}
+            @media(max-width:600px){ .wk-stats{margin-left:0;} .wk-modal{padding:0;} .wk-modal-box{border-radius:0;} }
+            body.view-works #time{display:none;}
+            body.view-works .wrap-panel{padding-top:26px;}
         </style>
-        <div class="works-head">
-            <span class="works-title">🧩 作品库</span>
-            <div class="works-tools">
-                <button id="worksRefresh">刷新</button>
+        <div class="wk-hero">
+            <div>
+                <div class="wk-title">🧩 作品库</div>
+                <div class="wk-sub">用「计时器 Pro 开发者平台」做的小作品，存在云端，点开即玩</div>
+            </div>
+            <div class="wk-stats">
+                <div class="wk-stat">作品<b id="wkCount">0</b>个</div>
+                <div class="wk-stat">共<b id="wkSize">0 KB</b></div>
+                <div class="wk-stat">最近<b id="wkTime">—</b></div>
             </div>
         </div>
-        <div class="works-sub">这些作品由「计时器 Pro 开发者平台」创作并发布，保存在云端，任何人可直接打开。</div>
-        <div class="works-grid" id="worksGrid"></div>
-        <div class="works-state" id="worksState" style="display:none;"></div>
-        <div style="text-align:center;">
-            <a class="works-link" href="https://4kmq2w6tbnr52.doubao.link/app/app_17m1nh2gg52" target="_blank" rel="noopener">🎨 打开开发者平台，自己做一个 →</a>
+        <div class="wk-bar">
+            <input id="wkSearch" type="search" placeholder="搜索作品名或描述…">
+            <select id="wkSort">
+                <option value="new">最近更新</option>
+                <option value="old">最早上架</option>
+                <option value="name">名称</option>
+                <option value="size">体积从大到小</option>
+            </select>
+            <button id="worksRefresh">刷新</button>
         </div>
+        <div class="wk-grid" id="worksGrid"></div>
+        <div id="worksState"></div>
+        <div class="wk-foot">作品由开发者平台发布，保存在云端 · <a href="https://4kmq2w6tbnr52.doubao.link/app/app_17m1nh2gg52" target="_blank" rel="noopener">自己做一个 →</a></div>
     </div>
 
     <!-- 设置页 -->
@@ -8512,79 +8550,179 @@ document.addEventListener('DOMContentLoaded', function(){
     var API = window.API_BASE || 'https://timerapi.de5.net';
     var grid = document.getElementById('worksGrid');
     var stateBox = document.getElementById('worksState');
-    var loaded = false;
+    var searchEl = document.getElementById('wkSearch');
+    var sortEl = document.getElementById('wkSort');
+    var loaded = false, all = [], keyword = '';
 
-    function fmtTime(ts){
+    function pad(n){ return n < 10 ? '0' + n : '' + n; }
+    function fmtDate(ts){
         var d = new Date(ts || 0);
-        function p(n){ return n < 10 ? '0' + n : '' + n; }
-        return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
     }
     function fmtSize(b){
-        return b > 1024 ? (b/1024).toFixed(1) + ' KB' : b + ' B';
+        b = b || 0;
+        if(b >= 1024 * 1024) return (b / 1024 / 1024).toFixed(1) + ' MB';
+        if(b >= 1024) return (b / 1024).toFixed(1) + ' KB';
+        return b + ' B';
     }
-    function setState(txt){
-        if(!txt){ stateBox.style.display = 'none'; stateBox.textContent = ''; return; }
-        stateBox.style.display = 'block';
-        stateBox.textContent = txt;
+    function workUrl(w){ return API + '/api/work?id=' + encodeURIComponent(w.id) + '&raw=1'; }
+    function esc(s){ return String(s == null ? '' : s); }
+
+    /* ---- 预览弹窗（挂到 body，避免父级 filter 影响 fixed 定位） ---- */
+    var modal = document.createElement('div');
+    modal.className = 'wk-modal';
+    modal.innerHTML =
+        '<div class="wk-modal-box">' +
+          '<div class="wk-modal-head">' +
+            '<span id="wkModalName">作品预览</span>' +
+            '<span class="sp"></span>' +
+            '<button id="wkModalNew">新窗口打开</button>' +
+            '<button id="wkModalClose">关闭</button>' +
+          '</div>' +
+          '<iframe id="wkModalFrame" title="作品预览"></iframe>' +
+        '</div>';
+    document.body.appendChild(modal);
+
+    var frame = document.getElementById('wkModalFrame');
+    var modalName = document.getElementById('wkModalName');
+    var currentUrl = '';
+
+    function openPreview(w){
+        currentUrl = workUrl(w);
+        modalName.textContent = w.name || '作品预览';
+        frame.src = currentUrl;
+        modal.classList.add('show');
+    }
+    function closePreview(){
+        modal.classList.remove('show');
+        frame.src = 'about:blank';
+    }
+    document.getElementById('wkModalClose').onclick = closePreview;
+    document.getElementById('wkModalNew').onclick = function(){
+        if(currentUrl) window.open(currentUrl, '_blank');
+    };
+    modal.addEventListener('click', function(e){ if(e.target === modal) closePreview(); });
+    document.addEventListener('keydown', function(e){
+        if(e.key === 'Escape' && modal.classList.contains('show')) closePreview();
+    });
+
+    /* ---- 渲染 ---- */
+    function statUpdate(list){
+        var total = 0, latest = 0;
+        list.forEach(function(w){
+            total += w.size || 0;
+            if((w.updated || 0) > latest) latest = w.updated || 0;
+        });
+        document.getElementById('wkCount').textContent = list.length;
+        document.getElementById('wkSize').textContent = fmtSize(total);
+        document.getElementById('wkTime').textContent = latest ? fmtDate(latest) : '—';
     }
 
+    function renderEmpty(msg, tip){
+        grid.innerHTML = '';
+        stateBox.innerHTML =
+            '<div class="wk-empty">' +
+              '<div class="big">🧩</div>' +
+              '<div>' + esc(msg) + '</div>' +
+              (tip ? '<div class="tip">' + esc(tip) + '</div>' : '') +
+              '<a class="wk-cta" href="https://4kmq2w6tbnr52.doubao.link/app/app_17m1nh2gg52" target="_blank" rel="noopener">去开发者平台做一个 →</a>' +
+            '</div>';
+    }
+
+    function render(){
+        var list = all.slice();
+        if(keyword){
+            var k = keyword.toLowerCase();
+            list = list.filter(function(w){
+                return (w.name || '').toLowerCase().indexOf(k) >= 0 ||
+                       (w.desc || '').toLowerCase().indexOf(k) >= 0;
+            });
+        }
+        var mode = sortEl.value;
+        list.sort(function(a, b){
+            if(mode === 'old') return (a.updated || 0) - (b.updated || 0);
+            if(mode === 'name') return String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN');
+            if(mode === 'size') return (b.size || 0) - (a.size || 0);
+            return (b.updated || 0) - (a.updated || 0);
+        });
+
+        statUpdate(all);
+        stateBox.innerHTML = '';
+
+        if(!all.length){
+            renderEmpty('作品库还是空的', '去开发者平台做第一个作品，点「发布到作品库」就会出现在这里');
+            return;
+        }
+        if(!list.length){
+            renderEmpty('没有找到「' + keyword + '」', '换个关键词试试');
+            return;
+        }
+
+        grid.innerHTML = '';
+        list.forEach(function(w){
+            var card = document.createElement('div');
+            card.className = 'wk-card';
+
+            var top = document.createElement('div');
+            top.className = 'wk-top';
+            var ico = document.createElement('div');
+            ico.className = 'wk-ico';
+            ico.textContent = (w.name || '作').trim().charAt(0).toUpperCase() || '作';
+            var name = document.createElement('div');
+            name.className = 'wk-name';
+            name.textContent = w.name || '未命名';
+            name.title = w.name || '';
+            top.appendChild(ico);
+            top.appendChild(name);
+
+            var desc = document.createElement('div');
+            desc.className = 'wk-desc';
+            desc.textContent = w.desc || '（没有描述）';
+
+            var meta = document.createElement('div');
+            meta.className = 'wk-meta';
+            meta.textContent = fmtDate(w.updated) + ' · ' + fmtSize(w.size);
+
+            var acts = document.createElement('div');
+            acts.className = 'wk-acts';
+            var prevBtn = document.createElement('button');
+            prevBtn.textContent = '预览';
+            prevBtn.className = 'pri';
+            prevBtn.onclick = function(){ openPreview(w); };
+            var openBtn = document.createElement('button');
+            openBtn.textContent = '新窗口';
+            openBtn.onclick = function(){ window.open(workUrl(w), '_blank'); };
+            acts.appendChild(prevBtn);
+            acts.appendChild(openBtn);
+
+            card.appendChild(top);
+            card.appendChild(desc);
+            card.appendChild(meta);
+            card.appendChild(acts);
+            grid.appendChild(card);
+        });
+    }
+
+    /* ---- 加载 ---- */
     window.loadWorks = function(force){
         if(loaded && !force) return;
         loaded = true;
+        stateBox.innerHTML = '<div class="wk-empty" style="padding:34px 16px;">正在加载作品…</div>';
         grid.innerHTML = '';
-        setState('正在加载作品…');
         fetch(API + '/api/works', { cache: 'no-store' })
             .then(function(r){ return r.json(); })
             .then(function(d){
-                var list = (d && d.works) || [];
-                if(!list.length){
-                    setState('作品库还是空的，去开发者平台做第一个作品吧。');
-                    return;
-                }
-                setState('');
-                list.forEach(function(w){
-                    var card = document.createElement('div');
-                    card.className = 'work-card';
-                    var name = document.createElement('div');
-                    name.className = 'work-name';
-                    name.textContent = w.name || '未命名';
-                    var desc = document.createElement('div');
-                    desc.className = 'work-desc';
-                    desc.textContent = w.desc || '—';
-                    var meta = document.createElement('div');
-                    meta.className = 'work-meta';
-                    meta.textContent = fmtTime(w.updated) + ' · ' + fmtSize(w.size || 0);
-                    var acts = document.createElement('div');
-                    acts.className = 'work-acts';
-                    var openBtn = document.createElement('button');
-                    openBtn.textContent = '打开';
-                    openBtn.onclick = function(){
-                        window.open(API + '/api/work?id=' + encodeURIComponent(w.id) + '&raw=1', '_blank');
-                    };
-                    var copyBtn = document.createElement('button');
-                    copyBtn.textContent = '复制链接';
-                    copyBtn.onclick = function(){
-                        var url = API + '/api/work?id=' + encodeURIComponent(w.id) + '&raw=1';
-                        if(navigator.clipboard && navigator.clipboard.writeText){
-                            navigator.clipboard.writeText(url).then(function(){ copyBtn.textContent = '已复制'; setTimeout(function(){ copyBtn.textContent = '复制链接'; }, 1500); });
-                        }
-                    };
-                    acts.appendChild(openBtn);
-                    acts.appendChild(copyBtn);
-                    card.appendChild(name);
-                    card.appendChild(desc);
-                    card.appendChild(meta);
-                    card.appendChild(acts);
-                    grid.appendChild(card);
-                });
+                all = (d && d.works) || [];
+                render();
             })
             .catch(function(){
-                setState('加载失败，检查网络后点「刷新」重试。');
+                renderEmpty('加载失败', '检查网络后点「刷新」重试');
             });
     };
 
-    var refreshBtn = document.getElementById('worksRefresh');
-    if(refreshBtn) refreshBtn.onclick = function(){ loaded = false; window.loadWorks(true); };
+    searchEl.addEventListener('input', function(){ keyword = searchEl.value.trim(); render(); });
+    sortEl.addEventListener('change', render);
+    document.getElementById('worksRefresh').onclick = function(){ loaded = false; window.loadWorks(true); };
 
     // 支持 https://timerpro.de5.net/#works 直接打开作品库
     if(location.hash === '#works'){
