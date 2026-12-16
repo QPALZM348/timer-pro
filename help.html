@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>帮助中心 · 计时器 Pro</title>
+<style>
+:root{--bg:#050e13;--panel:#0b1c24;--line:rgba(95,227,255,.16);--acc:#5fe3ff;--txt:#e8f6ff;--dim:#7c9dab;--dim2:#557481}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:50px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(680px 360px at 10% -8%,rgba(95,227,255,.15),transparent 62%),radial-gradient(560px 320px at 96% 2%,rgba(47,158,192,.12),transparent 64%);z-index:0}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;gap:10px;padding:16px 0 14px;flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#8bf0ff,#2b8fb3);color:#032028;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;box-shadow:0 6px 18px rgba(95,227,255,.22)}
+.brand{font-size:15px;font-weight:800;line-height:1.25}
+.brand small{display:block;font-size:10.5px;color:var(--dim2);font-weight:500;margin-top:2px}
+.nav{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+.nav a{font-size:12px;color:#9fe9ff;text-decoration:none;border:1px solid var(--line);padding:7px 11px;border-radius:8px;background:rgba(95,227,255,.05)}
+.nav a:hover{background:rgba(95,227,255,.14)}
+.hero{border-radius:20px;padding:26px 24px;background:linear-gradient(140deg,rgba(95,227,255,.14),rgba(10,26,34,.4) 55%),var(--panel);border:1px solid var(--line);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(95,227,255,.2),transparent 68%)}
+.hero h1{font-size:25px;letter-spacing:.5px}
+.hero p{font-size:12.5px;color:var(--dim);margin-top:7px;line-height:1.7}
+.search{margin-top:16px;position:relative;max-width:520px}
+.search input{width:100%;padding:13px 42px 13px 40px;border-radius:11px;border:1px solid #1d3c4a;background:#061219;color:var(--txt);font-size:14px;outline:none;font-family:inherit}
+.search input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(95,227,255,.09)}
+.search .ic{position:absolute;left:14px;top:12px;font-size:15px;color:var(--dim2)}
+.search .clr{position:absolute;right:10px;top:9px;border:0;background:transparent;color:var(--dim2);font-size:16px;padding:4px;display:none}
+.hot{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.hot button{font-size:11.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(95,227,255,.06);color:#9fe9ff;font-family:inherit;cursor:pointer}
+.hot button:hover{background:rgba(95,227,255,.16)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.layout>div{min-width:0}
+aside{position:sticky;top:14px;min-width:0}
+.catbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px}
+.catbtn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;background:transparent;color:#c7e6f2;font-size:12.5px;border-radius:9px;text-align:left;font-family:inherit;cursor:pointer}
+.catbtn:hover{background:rgba(95,227,255,.07)}
+.catbtn.on{background:rgba(95,227,255,.13);color:#fff;font-weight:700}
+.catbtn i{font-style:normal;width:18px;text-align:center;font-size:13px}
+.catbtn span{margin-left:auto;font-size:10.5px;color:var(--dim2)}
+.sidecard{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
+.sidecard h4{font-size:12px;color:#cfeeff;margin-bottom:8px}
+.sidecard a{display:flex;gap:8px;align-items:center;padding:7px 6px;border-radius:8px;color:#bddcea;text-decoration:none;font-size:12px}
+.sidecard a:hover{background:rgba(95,227,255,.07);color:#fff}
+.sec{margin-bottom:18px}
+.sech{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding-left:2px}
+.sech h2{font-size:15px;color:#dff5ff}
+.sech em{font-style:normal;font-size:10.5px;color:var(--dim2)}
+.qa{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.qbtn{width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;background:transparent;border:0;color:#e8f6ff;font-size:13.5px;text-align:left;font-family:inherit;cursor:pointer;line-height:1.55}
+.qbtn:hover{background:rgba(95,227,255,.04)}
+.qbtn .ar{margin-left:auto;color:var(--dim2);transition:.2s;font-size:11px}
+.qa.open .qbtn .ar{transform:rotate(180deg);color:var(--acc)}
+.qa.open .qbtn{color:#fff}
+.ans{display:none;padding:0 14px 14px 40px;font-size:12.5px;color:#a9c6d3;line-height:1.9}
+.qa.open .ans{display:block}
+.ans b{color:#dff5ff;font-weight:600}
+.ans a{color:var(--acc);text-decoration:none;border-bottom:1px dashed rgba(95,227,255,.35)}
+mark{background:rgba(95,227,255,.22);color:#fff;border-radius:3px;padding:0 2px}
+.hint{font-size:12px;color:var(--dim2);padding:10px 4px;display:none}
+.empty{text-align:center;padding:44px 12px;color:var(--dim2);font-size:12.5px;line-height:2}
+.empty a{color:var(--acc)}
+.foot{text-align:center;font-size:10.5px;color:#3f5b67;margin-top:24px;line-height:1.9}
+@media(max-width:800px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;order:-1}
+  .catbox{display:flex;gap:6px;overflow-x:auto;padding:8px;max-width:100%;-webkit-overflow-scrolling:touch}
+  .catbox .catbtn{width:auto;white-space:nowrap;background:#0a1a22;border:1px solid #1b3947}
+  .catbox .catbtn span{display:none}
+  .sidecard{display:none}
+  .ans{padding-left:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">T</div>
+    <div class="brand">帮助中心<small>计时器 Pro · 使用说明与常见问题</small></div>
+    <div class="nav">
+      <a href="https://timerpro.de5.net/">官网</a>
+      <a href="https://timerpro.de5.net/forum.html">论坛</a>
+      <a href="https://timerpro.de5.net/user-center.html">用户中心</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>有什么想问的？</h1>
+    <p>先搜一下，八成这里已经有答案：账号、会员、作品、论坛、打不开都有写。</p>
+    <div class="search">
+      <span class="ic">🔍</span>
+      <input id="q" placeholder="例如：忘记密码、积分、作品删除、503" autocomplete="off">
+      <button class="clr" id="clr">×</button>
+    </div>
+    <div class="hot" id="hot"></div>
+  </section>
+
+  <div class="layout">
+    <aside>
+      <div class="catbox" id="cats"></div>
+      <div class="sidecard">
+        <h4>快捷入口</h4>
+        <a href="https://timerpro.de5.net/">🏠 官网首页</a>
+        <a href="https://timerpro.de5.net/forum.html">💬 开发者论坛</a>
+        <a href="https://timerpro.de5.net/user-center.html">👤 用户中心</a>
+        <a href="https://timerpro.de5.net/forum-admin.html">🛠 论坛管理</a>
+      </div>
+    </aside>
+    <div id="content"></div>
+  </div>
+
+  <div class="foot">内容随功能更新，发现对不上的地方可以在论坛「问题反馈」指出来</div>
+</div>
+
+<script>
+var DATA = [{"cat": "start", "q": "计时器 Pro 怎么打开？", "a": "浏览器直接访问 <b>timerpro.de5.net</b> 就能用，不用安装。手机、电脑、平板都行。<br>主站打不开时用备用线路：<b>qpalzm348.github.io/timer-pro</b>；更多入口在官网顶部「🌐 其他平台」。"}, {"cat": "start", "q": "有哪几种计时方式？", "a": "顶部标签栏切换：<br>① <b>正计时秒表</b>：从 0 开始往上计；<br>② <b>倒计时闹钟</b>：设定时长后倒数，到点提醒；<br>③ <b>预设模板</b>：常用的番茄钟、泡面、午休等，点一下直接开始。"}, {"cat": "start", "q": "数据存在哪里？换设备会丢吗？", "a": "不登录时数据存在本机浏览器里，清缓存或换设备就没了。<br>登录账号后会自动云同步，大约每 <b>60 秒</b>双向同步一次，换设备登录同一个账号，积分、硬币、会员和设置都会回来。"}, {"cat": "start", "q": "官网顶上那些入口都是什么？", "a": "⏱ 正计时、⏳ 倒计时、📋 预设模板、🎮 小游戏、🧩 作品库（看大家做的小工具）、🌐 其他平台（论坛、用户中心、开发者平台等）、⚙️ 设置。"}, {"cat": "account", "q": "怎么注册账号？", "a": "在官网登录入口选注册，填账号和密码即可。也可以用邮箱验证码登录，<b>直接填 QQ 号会自动补成 @qq.com</b>。<br>账号在官网、论坛、开发者平台、用户中心是<b>同一个</b>，不用重复注册。"}, {"cat": "account", "q": "忘记密码怎么办？", "a": "用注册邮箱走「邮箱验证码重置密码」：收验证码 → 填新密码。收不到就检查垃圾邮件，<b>60 秒</b>后可以重新获取。"}, {"cat": "account", "q": "收不到验证码？", "a": "先核对邮箱地址有没有写错（QQ 邮箱注意是 @qq.com），再去垃圾箱/广告邮件里找一遍，等 60 秒再点重发。仍然收不到就换账号密码登录。"}, {"cat": "account", "q": "两步验证怎么开？", "a": "支持微软 Authenticator、Google Authenticator 这类动态码应用。开启时会给你一串备份码，<b>务必存好</b>：手机丢了还能用备份码登录。开启后每次登录要多填 6 位动态码。"}, {"cat": "account", "q": "怎么改密码？", "a": "进 <b>用户中心 → 账号 → 修改密码</b>，输当前密码和两遍新密码即可。<br>注意：改完在当前设备立刻生效，<b>其他设备最多要等约 1 分钟</b>才同步，刚改完马上在别的设备登录可能还认旧密码。"}, {"cat": "account", "q": "换了手机，数据怎么恢复？", "a": "在新设备登录<b>同一个账号</b>，等云同步拉下来（约 1 分钟）。如果数据没回来：先确认账号没登错，再刷新页面；积分显示没变可以退出重进一次。"}, {"cat": "account", "q": "账号被封了怎么办？", "a": "被封禁的账号登录会提示「该账号已被封禁」。可以在论坛「问题反馈」分类发帖说明情况，或通过官网的反馈入口提交，附上账号名。"}, {"cat": "vip", "q": "VIP 怎么开通？", "a": "登录后进 <b>设置 → 会员专属</b>，选套餐开通。VIP 是基础会员，专属主题皮肤、称号等权益开通即可用。"}, {"cat": "vip", "q": "SVIP 和 VIP 有什么区别？", "a": "SVIP 是更高级的会员，<b>必须先有 VIP 才能升级</b>。SVIP 有月卡 / 季卡 / 年卡和十级成长体系，等级越高解锁越多专属皮肤、称号、头像框和流光数字。"}, {"cat": "vip", "q": "会员有哪些专属权益？", "a": "多款会员专属主题皮肤、专属称号、炫彩头像框、计时数字流光等。开通后在「会员专属」面板里查看和切换。部分功能会提示「该功能为 VIP 会员专享」。"}, {"cat": "vip", "q": "积分怎么获得？", "a": "看公益广告、玩贪吃蛇小游戏、提交用户反馈都能得积分（每天有上限）。积分可以在积分商城兑换商品或会员。"}, {"cat": "vip", "q": "硬币和积分怎么换算？", "a": "<b>1 枚硬币 = 10 积分</b>。商城头部可以双向兑换：硬币换积分，或用 10 积分换 1 枚硬币，一次至少换 1 枚。"}, {"cat": "vip", "q": "激活码 / 兑换码怎么用？", "a": "在商城或登录页的兑换入口输入。一次性激活码由开发者发放、<b>一次有效</b>，注意区分大小写并在有效期内使用；积分兑换码兑换后直接到账。"}, {"cat": "vip", "q": "会员到期了权益会马上没吗？", "a": "到期后专属皮肤、称号等会失效，数据不会丢，续费后恢复。可以在用户中心看会员到期时间。"}, {"cat": "works", "q": "怎么发布自己的作品？", "a": "进「开发者平台」写 HTML / CSS / JS，右边实时预览，满意了点发布，填作品名就会进云端作品库。<br>账号和官网通用，登录一次就行。"}, {"cat": "works", "q": "作品库在哪看？", "a": "官网顶部 <b>🧩 作品库</b>，或从「🌐 其他平台」进。点开就能直接玩，不用下载。"}, {"cat": "works", "q": "为什么作品作者显示「豆包」？", "a": "发布时没填作者名，系统默认标成「豆包」。想显示自己的名字，发布时把作者填上。"}, {"cat": "works", "q": "作品怎么删除？", "a": "在<b>开发者平台的「云端作品库」</b>里，每件作品下面有删除按钮，需要管理员密钥。<br>官网的作品库只用来浏览和运行，不提供删除。"}, {"cat": "works", "q": "作品打开是空白 / 很慢？", "a": "先刷新一次；还不行就换备用线路。云端作品从接口读取，网络差的时候首屏会慢几秒，属于正常现象。"}, {"cat": "forum", "q": "论坛怎么发帖？", "a": "进 <b>timerpro.de5.net/forum.html</b>，登录后点发帖，选分类（综合讨论 / 作品展示 / 问题反馈 / 功能建议），标题最多 60 字，正文最多 5000 字。"}, {"cat": "forum", "q": "怎么引用别人的回复？", "a": "点开帖子，在回复框上方的「引用」选中某一层，回复里就会带上对方原话，楼层里也能看到引用块。"}, {"cat": "forum", "q": "帖子发错了能改吗？", "a": "能。自己发的帖子在详情里有「编辑」，改完保存即可；也能删掉自己的帖子。别人的帖只能举报，不能改。"}, {"cat": "forum", "q": "举报之后谁看？", "a": "举报会进后台，管理员在「论坛管理」页能看到帖子标题、作者、举报人、原因和时间，可以选择<b>删除帖子</b>或<b>标记已处理</b>。普通用户看不到举报记录。"}, {"cat": "forum", "q": "我发过的帖子在哪找？", "a": "<b>用户中心 → 帖子</b>，按最近回复排序，点开直达。回复过别人的内容在「回复」标签里。"}, {"cat": "issue", "q": "页面打不开，显示 503 / 报错？", "a": "GitHub Pages 偶尔会抽风，返回 503。等十几秒刷新，或者直接用备用线路 qpalzm348.github.io/timer-pro。持续打不开可以在论坛反馈。"}, {"cat": "issue", "q": "登录一直提示密码错误？", "a": "先确认大小写和中英文输入法；刚在别处改过密码的话，等约 1 分钟再试。开了两步验证要填 6 位动态码，不是登录密码。"}, {"cat": "issue", "q": "数据没同步 / 积分少了？", "a": "云同步大约 60 秒一轮。先刷新页面等一分钟；还是不对就退出重新登录。注意同一时间只在一个设备上改数据，避免两边互相覆盖。"}, {"cat": "issue", "q": "背景音乐没声音？", "a": "检查手机媒体音量、确认歌曲在播放状态、看看是不是被别的 App 占用音频。浏览器要求先点一下页面才能出声。"}, {"cat": "issue", "q": "会员权益没生效？", "a": "退出重新登录一次，让会员状态重新拉取；再确认会员没过期（用户中心能看到到期时间）。"}, {"cat": "contact", "q": "还是没解决，去哪问？", "a": "去论坛「问题反馈」分类发帖，写清楚：用的什么设备、哪个页面、具体报错、复现步骤。有截图更好，我会优先看这个分类。<br>也可以在官网「设置 → 反馈 Bug」提交，会生成工单号，能按工单号查进度。"}, {"cat": "contact", "q": "发现有人发广告 / 违规内容？", "a": "在帖子或回复上点「举报」，选原因提交，管理员后台会收到。恶意刷屏的账号可以直接在论坛反馈里点名。"}];
+var CATS = [{"id": "all", "name": "全部"}, {"id": "start", "name": "开始使用", "ico": "🚀"}, {"id": "account", "name": "账号与登录", "ico": "🔑"}, {"id": "vip", "name": "会员与积分", "ico": "👑"}, {"id": "works", "name": "云端作品", "ico": "📦"}, {"id": "forum", "name": "开发者论坛", "ico": "💬"}, {"id": "issue", "name": "常见故障", "ico": "🛠"}, {"id": "contact", "name": "联系我们", "ico": "📮"}];
+var HOT = ['忘记密码','积分怎么获得','作品怎么删除','举报之后谁看','页面打不开'];
+var cur = 'all', kw = '';
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function strip(html){var d=document.createElement('div');d.innerHTML=html;return d.textContent||'';}
+function tokens(q){
+  var s=String(q).replace(/\s+/g,'').toLowerCase();
+  if(s.length<2) return [s];
+  var t=[]; for(var i=0;i<s.length-1;i++) t.push(s.slice(i,i+2));
+  return t;
+}
+function score(it,q){
+  var hay=(it.q+' '+strip(it.a)).toLowerCase();
+  var n=0;
+  tokens(q).forEach(function(t){ if(t && hay.indexOf(t)>=0) n++; });
+  return n;
+}
+function hl(text, q){
+  if(!q) return esc(text);
+  var i = text.toLowerCase().indexOf(q.toLowerCase());
+  if(i<0) return esc(text);
+  return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>'+esc(text.slice(i+q.length));
+}
+
+function qaHtml(it,q){
+  return '<div class="qa"><button class="qbtn">'+hl(it.q,q)+'<span class="ar">▼</span></button>'
+       + '<div class="ans">'+it.a+'</div></div>';
+}
+function render(){
+  var box = document.getElementById('content');
+  var q = kw.trim();
+  var html = '', total = 0;
+  if(q){
+    var items = DATA.filter(function(it){
+      if(cur!=='all' && it.cat!==cur) return false;
+      if((it.q+' '+strip(it.a)).toLowerCase().indexOf(q.toLowerCase())>=0) return true;
+      return score(it,q)>0;
+    }).sort(function(a,b){return score(b,q)-score(a,q);});
+    total = items.length;
+    if(total){
+      html = '<section class="sec"><div class="sech"><h2>🔎 搜索结果</h2><em>'+total+' 条</em></div>'
+           + items.map(function(it){return qaHtml(it,q);}).join('') + '</section>';
+    }
+  } else {
+    CATS.forEach(function(c){
+      if(c.id==='all') return;
+      if(cur!=='all' && cur!==c.id) return;
+      var items = DATA.filter(function(it){return it.cat===c.id;});
+      if(!items.length) return;
+      total += items.length;
+      html += '<section class="sec" id="sec-'+c.id+'"><div class="sech"><h2>'+c.ico+' '+c.name+'</h2><em>'+items.length+' 条</em></div>'
+            + items.map(function(it){return qaHtml(it,'');}).join('') + '</section>';
+    });
+  }
+  if(!total){
+    html = '<div class="empty">没搜到「'+esc(q)+'」相关的内容<br>换个词试试，或者 <a href="https://timerpro.de5.net/forum.html">去论坛问一句</a></div>';
+  }
+  box.innerHTML = html;
+  Array.prototype.forEach.call(box.querySelectorAll('.qbtn'),function(b){
+    b.onclick=function(){ b.parentNode.classList.toggle('open'); };
+  });
+  if(q){ var first=box.querySelector('.qa'); if(first) first.classList.add('open'); }
+}
+
+function renderCats(){
+  var el=document.getElementById('cats');
+  el.innerHTML = CATS.map(function(c){
+    var n = c.id==='all' ? DATA.length : DATA.filter(function(x){return x.cat===c.id;}).length;
+    return '<button class="catbtn'+(c.id===cur?' on':'')+'" data-cat="'+c.id+'"><i>'+(c.ico||'📚')+'</i>'+c.name+'<span>'+n+'</span></button>';
+  }).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('.catbtn'),function(b){
+    b.onclick=function(){ cur=b.getAttribute('data-cat'); renderCats(); render(); };
+  });
+}
+
+document.getElementById('hot').innerHTML = HOT.map(function(h){return '<button data-h="'+esc(h)+'">'+esc(h)+'</button>';}).join('');
+Array.prototype.forEach.call(document.querySelectorAll('#hot button'),function(b){
+  b.onclick=function(){ var v=b.getAttribute('data-h'); document.getElementById('q').value=v; kw=v; document.getElementById('clr').style.display='block'; render(); };
+});
+var qEl=document.getElementById('q'), clr=document.getElementById('clr');
+qEl.addEventListener('input',function(){ kw=qEl.value; clr.style.display=kw?'block':'none'; render(); });
+clr.onclick=function(){ qEl.value=''; kw=''; clr.style.display='none'; render(); qEl.focus(); };
+
+renderCats(); render();
+</script>
+</body>
+</html>
