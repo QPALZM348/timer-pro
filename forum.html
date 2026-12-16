@@ -323,7 +323,24 @@ a{color:var(--main-color);text-decoration:none;}
       + '&offset='+state.offset+'&limit=12&t='+Date.now()
       + (state.cat ? '&cat='+encodeURIComponent(state.cat) : '')
       + (state.q ? '&q='+encodeURIComponent(state.q) : '');
-    if(reset) $('list').innerHTML = '<div class="empty">加载中…</div>';
+    if(reset){
+      var cached = null;
+      if(!state.cat && !state.q){
+        try{ cached = JSON.parse(sessionStorage.getItem('fmCache2')||'null'); }catch(e){}
+      }
+      if(cached && cached.threads && cached.threads.length){
+        state.loaded = cached.threads.slice();
+        state.total = cached.total || cached.threads.length;
+        if(cached.stats){
+          $('stThreads').textContent = cached.stats.threads;
+          $('stReplies').textContent = cached.stats.replies;
+          $('stToday').textContent = cached.stats.today;
+        }
+        renderList(false);
+      }else{
+        $('list').innerHTML = '<div class="empty">加载中…</div>';
+      }
+    }
     fetch(url).then(function(r){ return r.json(); }).then(function(d){
       if(!d || !d.ok) throw new Error('bad');
       state.total = d.total || 0;
@@ -337,6 +354,9 @@ a{color:var(--main-color);text-decoration:none;}
         $('stToday').textContent = d.stats.today;
       }
       renderList(false);
+      if(!state.cat && !state.q){
+        try{ sessionStorage.setItem('fmCache2', JSON.stringify({threads:state.loaded.slice(0,12), total:state.total, stats:d.stats})); }catch(e){}
+      }
     }).catch(function(){
       if(!state.loaded.length) $('list').innerHTML = '<div class="empty">加载失败，稍后再试</div>';
     });
