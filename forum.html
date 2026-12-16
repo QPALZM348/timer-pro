@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>开发者论坛 · 计时器 Pro</title>
+<meta name="description" content="计时器 Pro 开发者论坛：聊作品、提建议、报问题。登录后即可发帖回复。">
+<style>
+:root{
+  --main-color:#5fe3ff;
+  --main-shadow:rgba(95,227,255,.55);
+  --border-color:rgba(95,227,255,.28);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:#e8f6ff;
+  background:linear-gradient(135deg,#0b6b8a 0%,#1a7ab0 35%,#6b5bb5 75%,#c05fa8 100%);
+  background-attachment:fixed;
+}
+a{color:var(--main-color);text-decoration:none;}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 18px;
+  background:rgba(6,26,36,.72);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(95,227,255,.16);
+}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#5fe3ff,#b388ff);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04222a;font-size:16px;flex:none;}
+.brand{display:flex;flex-direction:column;line-height:1.2;}
+.brand b{font-size:14.5px;color:#fff;}
+.brand span{font-size:11px;color:rgba(255,255,255,.5);}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.who{font-size:12px;color:rgba(255,255,255,.72);background:rgba(0,0,0,.25);border:1px solid rgba(95,227,255,.2);border-radius:9px;padding:7px 11px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.top-actions a,.top-actions button{
+  padding:8px 13px;border-radius:9px;border:1px solid rgba(95,227,255,.26);
+  background:rgba(0,0,0,.22);color:var(--main-color);font-size:12.5px;cursor:pointer;
+}
+.top-actions a:hover,.top-actions button:hover{background:rgba(0,0,0,.4);}
+main{max-width:880px;margin:0 auto;padding:26px 18px 70px;}
+.hero{margin-bottom:16px;}
+.hero h1{font-size:23px;margin:0 0 7px;color:var(--main-color);text-shadow:0 0 12px var(--main-shadow);letter-spacing:1px;}
+.hero p{margin:0;font-size:12.5px;line-height:1.7;color:rgba(255,255,255,.76);}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 14px;}
+.bar button{padding:10px 16px;border-radius:9px;border:1px solid var(--border-color);background:rgba(0,0,0,.25);color:var(--main-color);font-size:13px;cursor:pointer;}
+.bar button:hover{background:rgba(0,0,0,.45);}
+.bar button.pri{background:var(--main-color);border-color:var(--main-color);color:#04222a;font-weight:700;}
+.list{display:flex;flex-direction:column;gap:10px;}
+.row{background:rgba(0,0,0,.3);border:1px solid var(--border-color);border-radius:12px;padding:13px 15px;cursor:pointer;transition:.18s;}
+.row:hover{background:rgba(0,0,0,.46);transform:translateY(-1px);}
+.row h4{margin:0 0 6px;font-size:14.5px;color:#fff;font-weight:700;line-height:1.5;}
+.ex{font-size:12px;color:rgba(255,255,255,.6);line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;}
+.meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:rgba(255,255,255,.45);}
+.meta b{color:#7fe3ff;font-weight:600;}
+.empty{border:1.5px dashed var(--border-color);border-radius:14px;padding:52px 20px;text-align:center;color:rgba(255,255,255,.8);font-size:13px;line-height:1.8;}
+.empty .big{font-size:34px;margin-bottom:10px;opacity:.9;}
+.foot{margin-top:18px;text-align:center;font-size:11.5px;color:rgba(255,255,255,.45);line-height:1.8;}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:99990;padding:20px;}
+.mask.show{display:flex;}
+.modal{width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;background:#0a2530;border:1px solid var(--border-color);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.modal.small{width:min(430px,100%);}
+.mhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border-color);}
+.mhead .t{flex:1;font-size:14.5px;font-weight:700;color:var(--main-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mhead button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:12.5px;cursor:pointer;}
+.mhead button:hover{background:rgba(255,255,255,.14);}
+.mbody{padding:16px;overflow:auto;font-size:13.5px;line-height:1.75;}
+.mfoot{padding:12px 16px;border-top:1px solid var(--border-color);display:flex;gap:8px;}
+.inp,.area{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border-color);background:rgba(0,0,0,.3);color:#fff;font-size:13px;outline:none;font-family:inherit;}
+.inp:focus,.area:focus{border-color:var(--main-color);}
+.area{min-height:130px;resize:vertical;line-height:1.7;}
+.label{font-size:12px;color:rgba(255,255,255,.6);margin:12px 0 6px;}
+.btn{padding:10px 18px;border-radius:9px;border:1px solid var(--main-color);background:var(--main-color);color:#04222a;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.btn.ghost{background:rgba(0,0,0,.25);color:var(--main-color);border-color:var(--border-color);font-weight:500;}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+.post-head{display:flex;gap:10px;align-items:center;margin-bottom:10px;}
+.avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--main-color),rgba(255,255,255,.75));color:#04222a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;}
+.post-title{font-size:17px;font-weight:800;color:#fff;margin:6px 0 8px;line-height:1.5;}
+.content{white-space:pre-wrap;word-break:break-word;color:#dff1fb;}
+.reply{border-top:1px dashed rgba(255,255,255,.14);padding:12px 0;}
+.reply .who{font-size:12px;color:#7fe3ff;font-weight:600;}
+.reply .when{font-size:11px;color:rgba(255,255,255,.4);margin-left:8px;}
+.reply .txt{margin-top:5px;white-space:pre-wrap;word-break:break-word;color:#e3f3fc;}
+.rtitle{margin-top:18px;font-size:12.5px;color:rgba(255,255,255,.5);border-left:3px solid var(--main-color);padding-left:8px;}
+.hit{font-size:11.5px;color:#ffd479;margin-top:8px;display:none;}
+@media(max-width:600px){
+  .mask{padding:0;align-items:flex-end;}
+  .modal{max-height:92vh;border-radius:16px 16px 0 0;border:0;}
+  .mbody{max-height:62vh;}
+  .topbar{padding:10px 12px;}
+  .who{max-width:120px;}
+  main{padding:20px 12px 60px;}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">T</div>
+  <div class="brand"><b>计时器 Pro</b><span>开发者论坛</span></div>
+  <div class="top-actions">
+    <div class="who" id="who">未登录 · 只能浏览</div>
+    <a href="https://timerpro.de5.net/">返回官网</a>
+  </div>
+</div>
+
+<main>
+  <div class="hero">
+    <h1>💬 开发者论坛</h1>
+    <p>聊作品、提建议、报问题 · 访客随便看，发帖和回复要登录，账号和计时器 Pro 通用</p>
+  </div>
+  <div class="bar">
+    <button class="pri" id="newBtn">✍️ 发帖</button>
+    <button id="refreshBtn">🔄 刷新</button>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="foot">发言请遵守基本礼貌，广告和攻击性内容会被删</div>
+</main>
+
+<!-- 发帖 -->
+<div class="mask" id="compose">
+  <div class="modal">
+    <div class="mhead"><div class="t">✍️ 发新帖</div><button data-close="compose">关闭</button></div>
+    <div class="mbody">
+      <div class="label">标题</div>
+      <input class="inp" id="title" maxlength="60" placeholder="一句话说清楚要聊什么">
+      <div class="label">内容</div>
+      <textarea class="area" id="content" maxlength="5000" placeholder="详细说说你的作品、建议或者遇到的问题…"></textarea>
+      <div class="hit" id="hit"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn" id="publishBtn">发布</button>
+      <button class="btn ghost" data-close="compose">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 详情 -->
+<div class="mask" id="detail">
+  <div class="modal">
+    <div class="mhead"><div class="t" id="dTitle">帖子</div><button id="delBtn" style="display:none;color:#ff8f8f">删除</button><button data-close="detail">关闭</button></div>
+    <div class="mbody" id="dBody"></div>
+    <div class="mfoot">
+      <input class="inp" id="replyInput" maxlength="2000" placeholder="写回复（需登录）">
+      <button class="btn" id="replyBtn">发送</button>
+    </div>
+  </div>
+</div>
+
+<!-- 登录 -->
+<div class="mask" id="login">
+  <div class="modal small">
+    <div class="mhead"><div class="t">登录后才能发帖</div><button data-close="login">关闭</button></div>
+    <div class="mbody">
+      <div class="label">账号（计时器 Pro 账号）</div>
+      <input class="inp" id="lAcc" placeholder="账号">
+      <div class="label">密码</div>
+      <input class="inp" id="lPwd" type="password" placeholder="密码">
+      <div id="codeWrap" style="display:none">
+        <div class="label">两步验证码</div>
+        <input class="inp" id="lCode" maxlength="10" placeholder="验证器里的 6 位数字">
+      </div>
+      <div class="hit" id="lHit"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn" id="loginBtn">登录</button>
+      <button class="btn ghost" data-close="login">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var API = 'https://timerapi.de5.net';
+  function $(id){ return document.getElementById(id); }
+  var threads = [], current = null, afterLogin = null;
+
+  function esc(v){
+    return String(v==null?'':v).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmt(ts){
+    if(!ts) return '';
+    var d = new Date(ts);
+    function p(n){ return n<10?'0'+n:''+n; }
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function me(){
+    try{
+      var u = JSON.parse(localStorage.getItem('timerUser')||'{}');
+      return (u.account && u.password) ? u : null;
+    }catch(e){ return null; }
+  }
+  function post(path, data){
+    return fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){ return r.json(); });
+  }
+  function show(id){ $(id).classList.add('show'); }
+  function hide(id){ $(id).classList.remove('show'); }
+  function updateWho(){
+    var u = me();
+    $('who').textContent = u ? ('👤 '+u.account) : '未登录 · 只能浏览';
+    $('who').title = u ? '已登录，可以发帖和回复' : '登录后可以发帖';
+  }
+
+  function render(){
+    var box = $('list');
+    if(!threads.length){
+      box.innerHTML = '<div class="empty"><div class="big">💬</div>还没有帖子<br><span style="font-size:12px;opacity:.62">点「发帖」聊第一句</span></div>';
+      return;
+    }
+    box.innerHTML = threads.map(function(t){
+      return '<div class="row" data-id="'+esc(t.id)+'">'
+        + '<h4>'+esc(t.title)+'</h4>'
+        + '<div class="ex">'+esc(t.excerpt||'')+'</div>'
+        + '<div class="meta"><span>👤 <b>'+esc(t.author)+'</b></span><span>🕒 '+fmt(t.lastAt)+'</span><span>💬 '+(t.replies||0)+' 条回复</span></div>'
+        + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.row'), function(el){
+      el.onclick = function(){ openThread(el.getAttribute('data-id')); };
+    });
+  }
+
+  function load(){
+    try{
+      var c = JSON.parse(sessionStorage.getItem('fmCache')||'[]');
+      if(c && c.length){ threads = c; render(); }
+    }catch(e){}
+    fetch(API+'/api/forum/threads?t='+Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        threads = (d && d.threads) || [];
+        render();
+        try{ sessionStorage.setItem('fmCache', JSON.stringify(threads)); }catch(e){}
+      })
+      .catch(function(){ if(!threads.length) $('list').innerHTML = '<div class="empty">加载失败，点「刷新」重试</div>'; });
+  }
+
+  function openThread(id){
+    $('dTitle').textContent = '加载中…';
+    $('dBody').innerHTML = '';
+    $('delBtn').style.display = 'none';
+    show('detail');
+    fetch(API+'/api/forum/thread?id='+encodeURIComponent(id)+'&t='+Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(!d || !d.ok){ $('dTitle').textContent='帖子'; $('dBody').innerHTML='<div class="empty">'+esc((d&&d.msg)||'帖子不存在')+'</div>'; return; }
+        current = d.thread;
+        var u = me();
+        $('dTitle').textContent = d.thread.title;
+        var html = '<div class="post-head"><div class="avatar">'+esc((d.thread.author||'?').slice(0,1).toUpperCase())+'</div>'
+          + '<div><div style="font-size:13px;color:#7fe3ff;font-weight:600">'+esc(d.thread.author)+'</div>'
+          + '<div style="font-size:11px;color:rgba(255,255,255,.42)">'+fmt(d.thread.createdAt)+'</div></div></div>'
+          + '<div class="post-title">'+esc(d.thread.title)+'</div>'
+          + '<div class="content">'+esc(d.thread.content)+'</div>'
+          + '<div class="rtitle">回复 '+(d.replies||[]).length+' 条</div>';
+        if(!(d.replies||[]).length){
+          html += '<div style="font-size:12px;color:rgba(255,255,255,.42);padding:14px 0">还没有人回复，来抢个沙发</div>';
+        }else{
+          html += d.replies.map(function(r){
+            return '<div class="reply"><div><span class="who">'+esc(r.author)+'</span><span class="when">'+fmt(r.createdAt)+'</span></div>'
+              + '<div class="txt">'+esc(r.content)+'</div></div>';
+          }).join('');
+        }
+        $('dBody').innerHTML = html;
+        $('delBtn').style.display = (u && u.account === d.thread.author) ? 'inline-block' : 'none';
+      })
+      .catch(function(){ $('dBody').innerHTML = '<div class="empty">加载失败，请重试</div>'; });
+  }
+
+  function needLogin(cb){
+    afterLogin = cb || null;
+    $('lHit').style.display = 'none';
+    $('lCode').value = '';
+    $('codeWrap').style.display = 'none';
+    var u = me();
+    if(u){ $('lAcc').value = u.account; $('lPwd').value = u.password; }
+    show('login');
+    setTimeout(function(){ try{ (u?$('loginBtn'):$('lAcc')).focus(); }catch(e){} }, 120);
+  }
+
+  function doLogin(){
+    var acc = ($('lAcc').value||'').trim();
+    var pwd = ($('lPwd').value||'').trim();
+    var code = ($('lCode').value||'').trim();
+    var hit = $('lHit');
+    if(!acc || !pwd){ hit.textContent='账号和密码都要填'; hit.style.display='block'; return; }
+    var btn = $('loginBtn');
+    btn.disabled = true; btn.textContent = '登录中…';
+    post('/api/login', {account:acc, password:pwd, code:code}).then(function(r){
+      btn.disabled = false; btn.textContent = '登录';
+      if(r && r.ok && r.user){
+        var nu = {
+          account:r.user.account, password:pwd, points:r.user.points, coins:r.user.coins,
+          isVip:r.user.isVip, vipExpireTime:r.user.vipExpireTime,
+          svip:r.user.svip, svipExpireTime:r.user.svipExpireTime, svipLevel:r.user.svipLevel
+        };
+        localStorage.setItem('timerUser', JSON.stringify(nu));
+        localStorage.setItem('userPoints', String(r.user.points||0));
+        localStorage.setItem('userCoins', String(r.user.coins||0));
+        updateWho(); hide('login');
+        var cb = afterLogin; afterLogin = null; if(cb) cb();
+      }else if(r && r.needTotp){
+        $('codeWrap').style.display = 'block';
+        hit.textContent = (code?'验证码不正确，':'')+'该账号开了两步验证，请输入动态码';
+        hit.style.display = 'block';
+        $('lCode').focus();
+      }else{
+        hit.textContent = (r && r.msg) || '登录失败';
+        hit.style.display = 'block';
+      }
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = '登录';
+      hit.textContent = '网络异常，请重试'; hit.style.display = 'block';
+    });
+  }
+
+  function publish(){
+    var u = me();
+    if(!u){ needLogin(publish); return; }
+    var title = ($('title').value||'').trim();
+    var content = ($('content').value||'').trim();
+    var hit = $('hit');
+    if(title.length < 2){ hit.textContent='标题至少 2 个字'; hit.style.display='block'; return; }
+    if(!content){ hit.textContent='内容不能为空'; hit.style.display='block'; return; }
+    hit.style.display = 'none';
+    var btn = $('publishBtn');
+    btn.disabled = true; btn.textContent = '发布中…';
+    post('/api/forum/thread', {account:u.account, password:u.password, title:title, content:content}).then(function(r){
+      btn.disabled = false; btn.textContent = '发布';
+      if(r && r.ok){
+        $('title').value=''; $('content').value='';
+        hide('compose'); load();
+      }else if(r && r.needLogin){ needLogin(publish); }
+      else{ hit.textContent = (r&&r.msg)||'发布失败'; hit.style.display='block'; }
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = '发布';
+      hit.textContent = '网络异常，请重试'; hit.style.display = 'block';
+    });
+  }
+
+  function reply(){
+    var u = me();
+    if(!u){ needLogin(reply); return; }
+    if(!current) return;
+    var input = $('replyInput');
+    var txt = (input.value||'').trim();
+    if(!txt){ input.focus(); return; }
+    var btn = $('replyBtn');
+    btn.disabled = true; btn.textContent = '发送中…';
+    post('/api/forum/reply', {account:u.account, password:u.password, id:current.id, content:txt}).then(function(r){
+      btn.disabled = false; btn.textContent = '发送';
+      if(r && r.ok){ input.value=''; openThread(current.id); load(); }
+      else if(r && r.needLogin){ needLogin(reply); }
+      else alert((r&&r.msg)||'回复失败');
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = '发送';
+      alert('网络异常，请重试');
+    });
+  }
+
+  function del(){
+    var u = me();
+    if(!u || !current) return;
+    if(!confirm('确定删除这篇帖子？')) return;
+    post('/api/forum/delete', {account:u.account, password:u.password, id:current.id}).then(function(r){
+      if(r && r.ok){ hide('detail'); current=null; load(); }
+      else alert((r&&r.msg)||'删除失败');
+    }).catch(function(){ alert('网络异常，请重试'); });
+  }
+
+  $('newBtn').onclick = function(){
+    $('hit').style.display='none';
+    if(!me()){ needLogin(function(){ show('compose'); }); return; }
+    show('compose');
+  };
+  $('refreshBtn').onclick = load;
+  $('publishBtn').onclick = publish;
+  $('replyBtn').onclick = reply;
+  $('delBtn').onclick = del;
+  $('loginBtn').onclick = doLogin;
+  $('replyInput').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); reply(); } });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function(b){
+    b.onclick = function(){ hide(b.getAttribute('data-close')); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.mask'), function(m){
+    m.addEventListener('click', function(e){ if(e.target===m) m.classList.remove('show'); });
+  });
+
+  updateWho();
+  load();
+})();
+</script>
+</body>
+</html>
