@@ -210,7 +210,7 @@ body.is-svip.svip-eff-time #time{background:linear-gradient(90deg,#ff006e,#8338e
 .avatar-item.active{border-color:var(--main-color);}
 
 .current-version{
-    font-size:17px;color:var(--main-color);margin:25px 0 10px;
+    font-size:17px;color:#cfe9ff;text-shadow:0 1px 3px rgba(0,0,0,.5);margin:25px 0 10px;
     padding-bottom:8px;border-bottom:1px solid var(--main-shadow);cursor:pointer;
 }
 .dev-tip{font-size:14px;color:#ffaa00;margin:6px 0 10px;display:none;}
@@ -232,6 +232,22 @@ details summary::-webkit-details-marker {color:var(--main-color);}
     border:1px solid #ff444488;border-radius:12px;padding:24px;
     display:flex;flex-direction:column;
 }
+.modal{
+    position:relative;width:90%;max-width:420px;max-height:85vh;
+    background:#0a0a1a;border:1px solid rgba(255,255,255,.14);border-radius:12px;
+    box-shadow:0 24px 70px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;
+}
+.modal-header{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08);
+    font-size:15px;font-weight:600;color:#fff;flex-shrink:0;
+}
+.modal-body{min-height:0;overflow-y:auto;color:#cfd8e3;font-size:14px;}
+.modal-close{
+    background:none;border:0;color:#93a4b8;font-size:24px;line-height:1;cursor:pointer;
+    padding:0 2px;border-radius:6px;
+}
+.modal-close:hover{color:#fff;background:rgba(255,255,255,.08);}
 .modal-box > *{flex-shrink:0;}
 /* 内容区：允许收缩 + 内部滚动，避免撑爆 85vh 把底部按钮挤出屏幕 */
 .modal-box .about-scroll,
@@ -390,12 +406,13 @@ body.fullscreen-mode .fs-exit-float{display:flex;}
 .settings-btn{
     display:block;width:100%;padding:14px 18px;margin:8px 0;
     text-align:left;font-size:16px;border-radius:8px;
-    border:1px solid var(--border-color);background:rgba(0,0,0,0.15);
-    color:var(--main-color);cursor:pointer;transition:.3s;
+    border:1px solid rgba(255,255,255,.16);background:rgba(4,18,32,.5);
+    color:#eaf6ff;cursor:pointer;transition:.3s;
+    text-shadow:0 1px 2px rgba(0,0,0,.45);
 }
-.settings-btn:hover{background:rgba(0,40,80,0.3);}
+.settings-btn:hover{background:rgba(0,40,80,.66);border-color:rgba(255,255,255,.28);}
 .settings-btn .btn-icon{margin-right:10px;font-size:18px;}
-.settings-btn .btn-desc{font-size:12px;color:#999;margin-top:2px;display:block;}
+.settings-btn .btn-desc{font-size:12px;color:#a9bccf;margin-top:2px;display:block;}
 .settings-btn.vip-lock{opacity:0.6;}
 .settings-btn.vip-lock::after{content:" 🔒VIP";color:#f55;font-size:13px;}
 
@@ -6733,7 +6750,7 @@ function initVipFeatures(){
 <!-- ===== 管理员白色调试页：输对密码后直接全屏显示反馈原始数据 ===== -->
 
     <!-- ===== 好友列表面板 (V1.5.2) ===== -->
-    <div class="modal-mask hidden" id="friendsModal" style="display:none !important;">
+    <div class="modal-mask hidden" id="friendsModal">
         <div class="modal friends-panel" style="max-width:440px;">
             <div class="modal-header">
                 <span>👥 好友列表</span>
@@ -6748,8 +6765,9 @@ function initVipFeatures(){
                 <div class="friends-list" id="friendsList"></div>
             </div>
         </div>
+    </div>
     <!-- 好友聊天弹窗 -->
-<div class="modal-mask hidden" id="chatModal" style="display:none !important;">
+<div class="modal-mask hidden" id="chatModal">
     <div class="modal" style="max-width:420px;display:flex;flex-direction:column;height:70vh;">
         <div class="modal-header">
             <span id="chatTitle">💬 聊天</span>
@@ -6788,7 +6806,7 @@ function initVipFeatures(){
 
 </div>
 <!-- 好友请求弹窗 -->
-<div class="modal-mask hidden" id="friendReqModal" style="display:none !important;">
+<div class="modal-mask hidden" id="friendReqModal">
     <div class="modal" style="max-width:400px;">
         <div class="modal-header">
             <span>👥 好友请求</span>
@@ -6834,7 +6852,7 @@ function initVipFeatures(){
 </div>
 
 <!-- 好友排行榜弹窗 -->
-<div class="modal-mask hidden" id="rankModal" style="display:none !important;">
+<div class="modal-mask hidden" id="rankModal">
     <div class="modal" style="max-width:400px;max-height:70vh;overflow-y:auto;">
         <div class="modal-header"><span>🏅 好友排行榜</span><button class="modal-close" data-close="rankModal">×</button></div>
         <div class="modal-body" style="padding:18px;" id="rankList"></div>
@@ -6842,7 +6860,7 @@ function initVipFeatures(){
 </div>
 
 <!-- 世界时钟弹窗 -->
-<div class="modal-mask hidden" id="worldClockModal" style="display:none !important;">
+<div class="modal-mask hidden" id="worldClockModal">
     <div class="modal" style="max-width:400px;">
         <div class="modal-header"><span>🌍 世界时钟</span><button class="modal-close" data-close="worldClockModal">×</button></div>
         <div class="modal-body" style="padding:18px;">
@@ -6867,7 +6885,7 @@ function initVipFeatures(){
 </div>
 
 <!-- 好友动态弹窗 -->
-<div class="modal-mask hidden" id="feedModal" style="display:none !important;">
+<div class="modal-mask hidden" id="feedModal">
     <div class="modal" style="max-width:420px;max-height:75vh;overflow-y:auto;">
         <div class="modal-header"><span>📰 好友动态</span><button class="modal-close" data-close="feedModal">×</button></div>
         <div class="modal-body" style="padding:18px;" id="feedList"></div>
