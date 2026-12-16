@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>论坛管理 · 计时器 Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#08151c;color:#e8f6ff;min-height:100vh;padding:18px}
+.wrap{max-width:860px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+h1{font-size:19px;color:#5fe3ff}
+.top a{margin-left:auto;font-size:12.5px;color:#5fe3ff;text-decoration:none;border:1px solid rgba(95,227,255,.3);padding:7px 12px;border-radius:8px}
+.card{background:#0d2029;border:1px solid rgba(95,227,255,.2);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:#8fb6c6;margin-bottom:6px}
+input{width:100%;padding:11px 12px;border-radius:8px;border:1px solid #1d3c4a;background:#071219;color:#e8f6ff;font-size:14px;outline:none}
+input:focus{border-color:#5fe3ff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{padding:10px 14px;border-radius:8px;border:1px solid #2a5566;background:#0f2a35;color:#9fe9ff;font-size:13px;cursor:pointer}
+button:hover{background:#153a48}
+button.pri{background:#5fe3ff;border-color:#5fe3ff;color:#04222a;font-weight:700}
+button.danger{border-color:#7a2a2a;color:#ff9b9b;background:#2a1113}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{padding:8px 15px;border-radius:999px;background:#0b1a22;border:1px solid #1d3c4a;color:#8fb6c6}
+.tabs button.on{background:#5fe3ff;border-color:#5fe3ff;color:#04222a;font-weight:700}
+.item{background:#0b1c24;border:1px solid #17323e;border-radius:10px;padding:12px;margin-bottom:10px}
+.item h3{font-size:14px;color:#fff;margin-bottom:6px;line-height:1.5}
+.meta{font-size:11.5px;color:#6f93a3;display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.meta b{color:#7fe3ff;font-weight:600}
+.reason{font-size:12.5px;color:#ffd479;background:rgba(255,212,121,.08);border:1px solid rgba(255,212,121,.22);border-radius:8px;padding:8px 10px;margin:8px 0;line-height:1.6;word-break:break-word}
+.quote{font-size:12px;color:#9fb8c4;border-left:3px solid #2a5566;padding-left:9px;margin:8px 0;line-height:1.6}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.empty{text-align:center;color:#6f93a3;font-size:13px;padding:40px 10px;line-height:1.9}
+.hit{font-size:12px;color:#ff9b9b;margin-top:8px;display:none}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:5px;background:rgba(95,227,255,.12);color:#8ee9ff;border:1px solid rgba(95,227,255,.25)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🛠 论坛管理</h1>
+    <a href="https://timerpro.de5.net/forum.html">← 去论坛</a>
+  </div>
+
+  <div class="card">
+    <label>管理员密钥</label>
+    <div class="row">
+      <input type="password" id="key" placeholder="输入管理员密钥" style="flex:1;min-width:180px">
+      <button class="pri" id="saveKey">保存并读取</button>
+    </div>
+    <div class="hit" id="hit"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="on" data-tab="reports">🚩 举报</button>
+    <button data-tab="threads">📋 全部帖子</button>
+  </div>
+
+  <div id="reports"></div>
+  <div id="threads" style="display:none"></div>
+</div>
+
+<script>
+(function(){
+  var API='https://timerapi.de5.net';
+  function $(id){return document.getElementById(id);}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function fmt(ts){if(!ts)return '';var d=new Date(ts);function p(n){return n<10?'0'+n:''+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
+  var CATS={talk:'综合讨论',work:'作品展示',issue:'问题反馈',idea:'功能建议'};
+  function key(){return localStorage.getItem('forumAdminKey')||'';}
+  function hit(msg){var el=$('hit');el.textContent=msg;el.style.display=msg?'block':'none';}
+
+  function loadReports(){
+    if(!key()) return;
+    $('reports').innerHTML='<div class="empty">加载中…</div>';
+    fetch(API+'/api/admin/forum/reports?t='+Date.now(),{headers:{'X-Admin-Key':key()}})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d.ok){ $('reports').innerHTML='<div class="empty">'+esc(d.msg||'读取失败')+'</div>'; return; }
+        if(!d.reports.length){ $('reports').innerHTML='<div class="empty">🎉 没有待处理的举报</div>'; return; }
+        $('reports').innerHTML=d.reports.map(function(r){
+          return '<div class="item">'
+            + '<h3>'+ (r.thread ? esc(r.thread.title) : '（帖子已删除）') +'</h3>'
+            + '<div class="meta">'
+            + (r.thread ? '<span>👤 <b>'+esc(r.thread.author)+'</b></span><span class="tag">'+esc(r.thread.cat||'talk')+'</span>' : '')
+            + '<span>🚩 举报人 '+esc(r.by||'匿名')+'</span>'
+            + '<span>🕒 '+fmt(r.at)+'</span></div>'
+            + (r.reason ? '<div class="reason">举报原因：'+esc(r.reason)+'</div>' : '<div class="reason">举报原因：（未填写）</div>')
+            + (r.reply ? '<div class="quote">被举报回复 · '+esc(r.reply.author)+'：'+esc(r.reply.content)+'</div>' : '')
+            + '<div class="acts">'
+            + '<button data-open="'+esc(r.threadId)+'">打开帖子</button>'
+            + (r.thread && r.threadId ? '<button class="danger" data-delthread="'+esc(r.threadId)+'" data-repkey="'+esc(r.key)+'">删除帖子</button>' : '')
+            + '<button data-handle="'+esc(r.key)+'">标记已处理</button>'
+            + '</div></div>';
+        }).join('');
+        Array.prototype.forEach.call($('reports').querySelectorAll('[data-open]'),function(b){
+          b.onclick=function(){ window.open('https://timerpro.de5.net/forum.html?p='+encodeURIComponent(b.getAttribute('data-open')),'_blank'); };
+        });
+        Array.prototype.forEach.call($('reports').querySelectorAll('[data-handle]'),function(b){
+          b.onclick=function(){
+            fetch(API+'/api/admin/forum/report/delete',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':key()},body:JSON.stringify({key:b.getAttribute('data-handle')})})
+              .then(function(r){return r.json();}).then(function(res){ if(res.ok) loadReports(); else hit(res.msg||'操作失败'); });
+          };
+        });
+        Array.prototype.forEach.call($('reports').querySelectorAll('[data-delthread]'),function(b){
+          b.onclick=function(){
+            if(!confirm('确定删除这篇帖子？')) return;
+            fetch(API+'/api/forum/delete',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':key()},body:JSON.stringify({id:b.getAttribute('data-delthread')})})
+              .then(function(r){return r.json();}).then(function(res){
+                if(res.ok){
+                  var rk=b.getAttribute('data-repkey');
+                  if(rk) return fetch(API+'/api/admin/forum/report/delete',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':key()},body:JSON.stringify({key:rk})});
+                  loadReports();
+                } else hit(res.msg||'删除失败');
+              }).then(function(){ loadReports(); });
+          };
+        });
+      })
+      .catch(function(){ $('reports').innerHTML='<div class="empty">加载失败，检查网络</div>'; });
+  }
+
+  function loadThreads(){
+    if(!key()) return;
+    $('threads').innerHTML='<div class="empty">加载中…</div>';
+    fetch(API+'/api/forum/threads?limit=30&t='+Date.now())
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d.threads.length){ $('threads').innerHTML='<div class="empty">论坛还没有帖子</div>'; return; }
+        $('threads').innerHTML=d.threads.map(function(t){
+          return '<div class="item"><h3>'+esc(t.title)+'</h3>'
+            + '<div class="meta"><span>👤 <b>'+esc(t.author)+'</b></span><span class="tag">'+esc(t.cat||'talk')+'</span>'
+            + '<span>🕒 '+fmt(t.lastAt)+'</span><span>💬 '+(t.replies||0)+'</span><span>👁 '+(t.views||0)+'</span></div>'
+            + '<div class="acts"><button data-open="'+esc(t.id)+'">打开</button>'
+            + '<button class="danger" data-del="'+esc(t.id)+'">删除</button></div></div>';
+        }).join('');
+        Array.prototype.forEach.call($('threads').querySelectorAll('[data-open]'),function(b){
+          b.onclick=function(){ window.open('https://timerpro.de5.net/forum.html?p='+encodeURIComponent(b.getAttribute('data-open')),'_blank'); };
+        });
+        Array.prototype.forEach.call($('threads').querySelectorAll('[data-del]'),function(b){
+          b.onclick=function(){
+            if(!confirm('确定删除这篇帖子？')) return;
+            fetch(API+'/api/forum/delete',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':key()},body:JSON.stringify({id:b.getAttribute('data-del')})})
+              .then(function(r){return r.json();}).then(function(res){ if(res.ok) loadThreads(); else hit(res.msg||'删除失败'); });
+          };
+        });
+      })
+      .catch(function(){ $('threads').innerHTML='<div class="empty">加载失败，检查网络</div>'; });
+  }
+
+  $('saveKey').onclick=function(){
+    var k=$('key').value.trim();
+    if(!k){ hit('请先输入管理员密钥'); return; }
+    localStorage.setItem('forumAdminKey',k);
+    hit('');
+    loadReports(); loadThreads();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){
+    b.onclick=function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b);});
+      $('reports').style.display = b.getAttribute('data-tab')==='reports'?'block':'none';
+      $('threads').style.display = b.getAttribute('data-tab')==='threads'?'block':'none';
+    };
+  });
+  if(key()){ $('key').value=key(); loadReports(); loadThreads(); }
+})();
+</script>
+</body>
+</html>
