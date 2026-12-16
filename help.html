@@ -334,18 +334,23 @@ Array.prototype.forEach.call(document.querySelectorAll('#hot button'),function(b
 });
 
 // 状态检测
-function probe(name,url,key,after){
+function probe(name,url,key){
   var el=document.getElementById(name), t0=Date.now();
-  var ctrl=('AbortController' in window)?new AbortController():null;
-  var timer=setTimeout(function(){ if(ctrl) ctrl.abort(); },7000);
-  fetch(url,{signal:ctrl?ctrl.signal:undefined}).then(function(r){return r.json();}).then(function(d){
-    clearTimeout(timer);
-    var ok = d && (d.ok!==false);
-    el.className='st '+(ok?'ok':'bad');
-    el.innerHTML='<i></i>'+key+' <b>'+(ok?'正常':'异常')+' · '+(Date.now()-t0)+'ms</b>';
-  }).catch(function(){
-    clearTimeout(timer); el.className='st bad'; el.innerHTML='<i></i>'+key+' <b>连不上</b>';
-  });
+  function run(tries){
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var timer=setTimeout(function(){ if(ctrl) ctrl.abort(); },8000);
+    fetch(url,{signal:ctrl?ctrl.signal:undefined,cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+      clearTimeout(timer);
+      var ok = d && (d.ok!==false);
+      el.className='st '+(ok?'ok':'bad');
+      el.innerHTML='<i></i>'+key+' <b>'+(ok?'正常':'异常')+' · '+(Date.now()-t0)+'ms</b>';
+    }).catch(function(){
+      clearTimeout(timer);
+      if(tries>0){ setTimeout(function(){run(tries-1);},700); return; }
+      el.className='st bad'; el.innerHTML='<i></i>'+key+' <b>连不上</b>';
+    });
+  }
+  run(1);
 }
 probe('stApi',API+'/api/health','接口');
 probe('stForum',API+'/api/forum/threads?limit=4','论坛');
