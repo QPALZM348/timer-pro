@@ -467,26 +467,26 @@ body.fullscreen-mode .fs-exit-float{display:flex;}
 .set-placeholder{text-align:center;color:#9aa;font-size:14px;padding:42px 16px;border:1px dashed var(--border-color);border-radius:12px;margin-bottom:16px;}
 .set-panel{margin-bottom:16px;}
 /* ===== 登录卡片：与用户中心同一套视觉 ===== */
-#loginArea{border:1px solid rgba(95,227,255,.20);border-radius:18px;padding:18px 18px 14px;
+#loginArea{border:1px solid rgba(var(--acc-rgb),.20);border-radius:18px;padding:18px 18px 14px;
   background:linear-gradient(160deg,rgba(8,26,36,.92),rgba(4,14,20,.94) 60%);
   box-shadow:0 18px 40px rgba(0,0,0,.35);}
 #loginArea .input-item input::placeholder{color:#5d7a86;}
 #loginArea .lgTitle{font-size:22px;font-weight:800;color:#fff;letter-spacing:.5px;}
 #loginArea .lgSub{font-size:12.5px;color:#8fb0bd;margin:6px 0 15px;line-height:1.6;}
 #loginArea .section-title{display:none;}
-#loginArea .tab-switch-row{gap:6px;background:rgba(255,255,255,.03);border:1px solid rgba(95,227,255,.14);border-radius:11px;padding:4px;margin-bottom:14px;}
+#loginArea .tab-switch-row{gap:6px;background:rgba(255,255,255,.03);border:1px solid rgba(var(--acc-rgb),.14);border-radius:11px;padding:4px;margin-bottom:14px;}
 #loginArea .tab-switch-row button{flex:1;padding:8px 0;border-radius:8px;border:0;background:transparent;color:#9fb8c4;font-size:13px;cursor:pointer;}
-#loginArea .tab-switch-row button.active{background:rgba(95,227,255,.16);color:#eaffff;box-shadow:inset 0 0 0 1px rgba(95,227,255,.34);}
+#loginArea .tab-switch-row button.active{background:rgba(var(--acc-rgb),.16);color:#eaffff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.34);}
 #loginArea .input-item{margin:0 0 12px;}
 #loginArea .input-item input{padding:12px 14px;border-radius:11px;border:1px solid #1d3c4a;background:#061219;font-size:15px;}
-#loginArea .input-item input:focus{border-color:var(--main-color);box-shadow:0 0 0 3px rgba(95,227,255,.10);}
+#loginArea .input-item input:focus{border-color:var(--main-color);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.10);}
 #loginArea .btn-row{margin:14px 0 10px;}
-#loginArea .btn-row button{flex:1;padding:12px;border-radius:11px;border:1px solid #5fe3ff;
+#loginArea .btn-row button{flex:1;padding:12px;border-radius:11px;border:1px solid var(--acc);
   background:linear-gradient(135deg,#7deaff,#3fb7d6);color:#032028;font-weight:800;font-size:15px;cursor:pointer;}
 #loginArea .btn-row button#switchModeBtn{background:#0b1a22;color:#9fe9ff;border-color:#24404d;font-weight:600;}
 #loginArea .lgChk{display:flex;align-items:center;gap:8px;font-size:13px;color:#9fb8c4;margin:2px 0 12px;cursor:pointer;user-select:none;}
 #loginArea .lgChk input{width:16px;height:16px;margin:0;flex:none;-webkit-appearance:none;appearance:none;border:1.5px solid #3d6675;border-radius:5px;background:#061219;position:relative;cursor:pointer;transition:.15s;}
-#loginArea .lgChk input:checked{background:#5fe3ff;border-color:#5fe3ff;}
+#loginArea .lgChk input:checked{background:var(--acc);border-color:var(--acc);}
 #loginArea .lgChk input:checked:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #04222a;border-top:0;border-left:0;transform:rotate(45deg);}
 #loginArea .text-btn{font-size:13px;color:#9fe9ff;margin:10px 0 0;}
 .svip-set-area{margin-top:16px;border-radius:14px;padding:14px;border:1.5px solid transparent;
@@ -9043,5 +9043,79 @@ document.addEventListener('DOMContentLoaded', function(){
 </script>
 
 
+<style>
+/* 主题色切换（全站通用） */
+:root{--acc-rgb:95,227,255}
+#tpTheme{position:fixed;right:14px;bottom:84px;z-index:99980;font-family:inherit}
+#tpTheme .tpBtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(8,22,30,.85);backdrop-filter:blur(8px);color:#eaf8ff;font-size:18px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:0}
+#tpTheme .tpBtn:hover{transform:translateY(-1px)}
+#tpTheme .tpPanel{position:absolute;right:0;bottom:54px;display:none;padding:12px 12px 13px;border-radius:14px;background:rgba(7,20,27,.96);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px rgba(0,0,0,.5);width:184px}
+#tpTheme.on .tpPanel{display:block}
+#tpTheme .tpT{font-size:11px;color:#9fb8c4;margin:0 0 10px;letter-spacing:.5px}
+#tpTheme .tpDots{display:flex;gap:9px;flex-wrap:wrap}
+#tpTheme .tpDot{width:27px;height:27px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+#tpTheme .tpDot.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+#tpTheme .tpHint{font-size:10.5px;color:#5f7d8a;margin-top:9px;line-height:1.5}
+/* 主按钮跟随主题色 */
+.gright .btn,#loginBtn,.lgBtn,#loginArea .btn-row button,#loginArea .btn-row button#submitBtn{
+  background:linear-gradient(135deg,rgba(255,255,255,.26),var(--acc))!important;
+  border-color:var(--acc)!important;color:#04222a!important;}
+@media(max-width:520px){#tpTheme{right:10px;bottom:76px}#tpTheme .tpBtn{width:42px;height:42px}}
+</style>
+<div id="tpTheme">
+  <div class="tpPanel"><div class="tpT">主题色 · 全站通用</div><div class="tpDots" id="tpDots"></div><div class="tpHint">选好自动保存，换页面也一样</div></div>
+  <button class="tpBtn" id="tpBtn" title="换主题色" aria-label="换主题色">🎨</button>
+</div>
+<script>
+/* 主题色切换：写入 localStorage(tp_theme)，全站页面共用 */
+(function(){
+  var P=[
+    {id:'cyan',c:'#5fe3ff'},
+    {id:'purple',c:'#b57bff'},
+    {id:'pink',c:'#ff6bb5'},
+    {id:'green',c:'#4ee6a0'},
+    {id:'orange',c:'#ffa53d'},
+    {id:'red',c:'#ff5d6c'}
+  ];
+  function hex2rgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16);}
+  function apply(id){
+    var hex='#5fe3ff';
+    for(var i=0;i<P.length;i++){if(P[i].id===id)hex=P[i].c;}
+    var rgb=hex2rgb(hex);
+    var els=[document.documentElement,document.body];
+    for(var j=0;j<els.length;j++){
+      var el=els[j]; if(!el) continue;
+      el.style.setProperty('--main-color',hex);
+      el.style.setProperty('--acc',hex);
+      el.style.setProperty('--acc2','rgba('+rgb+',.72)');
+      el.style.setProperty('--border-color','rgba('+rgb+',.42)');
+      el.style.setProperty('--line','rgba('+rgb+',.18)');
+      el.style.setProperty('--main-shadow','rgba('+rgb+',.45)');
+      el.style.setProperty('--acc-rgb',rgb);
+    }
+    try{localStorage.setItem('tp_theme',id);}catch(e){}
+    var ds=document.querySelectorAll('#tpDots .tpDot');
+    for(var k=0;k<ds.length;k++){ds[k].classList.toggle('on',ds[k].getAttribute('data-id')===id);}
+  }
+  window.tpTheme=apply;
+  function boot(){
+    var box=document.getElementById('tpTheme'); if(!box) return;
+    var dots=document.getElementById('tpDots');
+    dots.innerHTML=P.map(function(p){return '<button class="tpDot" data-id="'+p.id+'" title="'+p.id+'" style="background:'+p.c+'"></button>';}).join('');
+    var saved='cyan';
+    try{saved=localStorage.getItem('tp_theme')||'cyan';}catch(e){}
+    apply(saved);
+    var btn=document.getElementById('tpBtn');
+    btn.onclick=function(e){e.stopPropagation();box.classList.toggle('on');};
+    dots.onclick=function(e){
+      var t=e.target; if(!t.classList.contains('tpDot')) return;
+      apply(t.getAttribute('data-id'));
+      setTimeout(function(){box.classList.remove('on');},220);
+    };
+    document.addEventListener('click',function(e){ if(!box.contains(e.target)) box.classList.remove('on'); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
 </body>
 </html>
