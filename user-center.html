@@ -4,6 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>用户中心 · 计时器 Pro</title>
+<script>
+/* 登录态：默认只在当前浏览会话有效；只有勾选「自动登录」才长期保留 */
+(function(){
+  try{
+    var A=localStorage.getItem('tp_auto')==='1';
+    var S=sessionStorage.getItem('tp_seen')==='1';
+    var H=parseInt(localStorage.getItem('tp_handoff')||'0',10)||0;
+    var F=H&&(Date.now()-H<300000);
+    if(!A&&!S&&!F){
+      ['timerUser','userPoints','userCoins','vipStatus','isVip','svipStatus'].forEach(function(k){
+        try{localStorage.removeItem(k);}catch(e){}
+      });
+    }
+    sessionStorage.setItem('tp_seen','1');
+    if(A||S||F){localStorage.setItem('tp_handoff',String(Date.now()));}
+  }catch(e){}
+  window.tpSetLogin=function(auto){
+    try{
+      sessionStorage.setItem('tp_seen','1');
+      localStorage.setItem('tp_handoff',String(Date.now()));
+      if(auto){localStorage.setItem('tp_auto','1');}else{localStorage.removeItem('tp_auto');}
+    }catch(e){}
+  };
+  window.tpLogout=function(){
+    try{sessionStorage.removeItem('tp_seen');localStorage.removeItem('tp_auto');localStorage.removeItem('tp_handoff');}catch(e){}
+  };
+  try{
+    var _set=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v){
+      _set.call(this,k,v);
+      if(k==='timerUser'&&this===localStorage){
+        var cb=document.getElementById('lgAuto')||document.getElementById('autoLogin');
+        window.tpSetLogin(!!(cb&&cb.checked));
+      }
+    };
+  }catch(e){}
+})();
+</script>
 <style>
 :root{--bg:#050e13;--panel:#0b1c24;--panel2:#0e2530;--line:rgba(95,227,255,.16);--acc:#5fe3ff;--acc2:#2f9ec0;--txt:#e8f6ff;--dim:#7c9dab;--dim2:#557481;--gold:#ffd479}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -176,6 +214,10 @@ aside .panel{margin-bottom:12px}
   .hero{padding:18px}
   .fastat{display:none}
 }
+.chk{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin:-2px 0 14px;cursor:pointer;user-select:none}
+.chk input{width:16px;height:16px;margin:0;flex:none;padding:0;-webkit-appearance:none;appearance:none;border:1.5px solid #3d6675;border-radius:5px;background:#061219;position:relative;cursor:pointer;transition:.15s}
+.chk input:checked{background:var(--acc);border-color:var(--acc)}
+.chk input:checked:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #04222a;border-top:0;border-left:0;transform:rotate(45deg)}
 </style>
 </head>
 <body>
@@ -206,6 +248,7 @@ aside .panel{margin-bottom:12px}
       <label>密码</label>
       <input id="pwd" type="password" placeholder="密码" autocomplete="current-password">
       <input id="code" placeholder="动态验证码（开了两步验证才填）">
+      <label class="chk"><input type="checkbox" id="autoLogin"><span>自动登录（下次打开不用再登录）</span></label>
       <button class="btn" id="loginBtn">登录</button>
       <div class="hit" id="lHit"></div>
       <div class="mini">还没有账号？去 <a href="https://timerpro.de5.net/">官网</a> 注册，回来直接登录</div>
@@ -518,6 +561,7 @@ aside .panel{margin-bottom:12px}
 
   $('logout').onclick=function(){
     if(!confirm('退出登录？'))return;
+    try{ if(window.tpLogout) window.tpLogout(); }catch(e){}
     ['timerUser','userPoints','userCoins','vipStatus','isVip'].forEach(function(k){localStorage.removeItem(k);});
     D={profile:null,works:[],threads:[],replies:[],activity:[],logs:[],stats:{}};
     showGuest();hit($('lHit'),'已退出登录',true);

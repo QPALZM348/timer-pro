@@ -13,6 +13,44 @@
 <title>计时器 Pro</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?cb=20261030">
 <link rel="apple-touch-icon" href="icon-192.png?cb=20261030">
+<script>
+/* 登录态：默认只在当前浏览会话有效；只有勾选「自动登录」才长期保留 */
+(function(){
+  try{
+    var A=localStorage.getItem('tp_auto')==='1';
+    var S=sessionStorage.getItem('tp_seen')==='1';
+    var H=parseInt(localStorage.getItem('tp_handoff')||'0',10)||0;
+    var F=H&&(Date.now()-H<300000);
+    if(!A&&!S&&!F){
+      ['timerUser','userPoints','userCoins','vipStatus','isVip','svipStatus'].forEach(function(k){
+        try{localStorage.removeItem(k);}catch(e){}
+      });
+    }
+    sessionStorage.setItem('tp_seen','1');
+    if(A||S||F){localStorage.setItem('tp_handoff',String(Date.now()));}
+  }catch(e){}
+  window.tpSetLogin=function(auto){
+    try{
+      sessionStorage.setItem('tp_seen','1');
+      localStorage.setItem('tp_handoff',String(Date.now()));
+      if(auto){localStorage.setItem('tp_auto','1');}else{localStorage.removeItem('tp_auto');}
+    }catch(e){}
+  };
+  window.tpLogout=function(){
+    try{sessionStorage.removeItem('tp_seen');localStorage.removeItem('tp_auto');localStorage.removeItem('tp_handoff');}catch(e){}
+  };
+  try{
+    var _set=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v){
+      _set.call(this,k,v);
+      if(k==='timerUser'&&this===localStorage){
+        var cb=document.getElementById('lgAuto')||document.getElementById('autoLogin');
+        window.tpSetLogin(!!(cb&&cb.checked));
+      }
+    };
+  }catch(e){}
+})();
+</script>
 <style>
 /* 隐藏Netlify徽章 */
 div[class*="netlify"], div[class*="nf-badge"], div[class*="netlify-badge"], 
@@ -428,6 +466,29 @@ body.fullscreen-mode .fs-exit-float{display:flex;}
 .set-subtab.active{background:linear-gradient(135deg,#6a11cb,#2575fc);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(106,17,203,.4);}
 .set-placeholder{text-align:center;color:#9aa;font-size:14px;padding:42px 16px;border:1px dashed var(--border-color);border-radius:12px;margin-bottom:16px;}
 .set-panel{margin-bottom:16px;}
+/* ===== 登录卡片：与用户中心同一套视觉 ===== */
+#loginArea{border:1px solid rgba(95,227,255,.20);border-radius:18px;padding:18px 18px 14px;
+  background:linear-gradient(160deg,rgba(8,26,36,.92),rgba(4,14,20,.94) 60%);
+  box-shadow:0 18px 40px rgba(0,0,0,.35);}
+#loginArea .input-item input::placeholder{color:#5d7a86;}
+#loginArea .lgTitle{font-size:22px;font-weight:800;color:#fff;letter-spacing:.5px;}
+#loginArea .lgSub{font-size:12.5px;color:#8fb0bd;margin:6px 0 15px;line-height:1.6;}
+#loginArea .section-title{display:none;}
+#loginArea .tab-switch-row{gap:6px;background:rgba(255,255,255,.03);border:1px solid rgba(95,227,255,.14);border-radius:11px;padding:4px;margin-bottom:14px;}
+#loginArea .tab-switch-row button{flex:1;padding:8px 0;border-radius:8px;border:0;background:transparent;color:#9fb8c4;font-size:13px;cursor:pointer;}
+#loginArea .tab-switch-row button.active{background:rgba(95,227,255,.16);color:#eaffff;box-shadow:inset 0 0 0 1px rgba(95,227,255,.34);}
+#loginArea .input-item{margin:0 0 12px;}
+#loginArea .input-item input{padding:12px 14px;border-radius:11px;border:1px solid #1d3c4a;background:#061219;font-size:15px;}
+#loginArea .input-item input:focus{border-color:var(--main-color);box-shadow:0 0 0 3px rgba(95,227,255,.10);}
+#loginArea .btn-row{margin:14px 0 10px;}
+#loginArea .btn-row button{flex:1;padding:12px;border-radius:11px;border:1px solid #5fe3ff;
+  background:linear-gradient(135deg,#7deaff,#3fb7d6);color:#032028;font-weight:800;font-size:15px;cursor:pointer;}
+#loginArea .btn-row button#switchModeBtn{background:#0b1a22;color:#9fe9ff;border-color:#24404d;font-weight:600;}
+#loginArea .lgChk{display:flex;align-items:center;gap:8px;font-size:13px;color:#9fb8c4;margin:2px 0 12px;cursor:pointer;user-select:none;}
+#loginArea .lgChk input{width:16px;height:16px;margin:0;flex:none;-webkit-appearance:none;appearance:none;border:1.5px solid #3d6675;border-radius:5px;background:#061219;position:relative;cursor:pointer;transition:.15s;}
+#loginArea .lgChk input:checked{background:#5fe3ff;border-color:#5fe3ff;}
+#loginArea .lgChk input:checked:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #04222a;border-top:0;border-left:0;transform:rotate(45deg);}
+#loginArea .text-btn{font-size:13px;color:#9fe9ff;margin:10px 0 0;}
 .svip-set-area{margin-top:16px;border-radius:14px;padding:14px;border:1.5px solid transparent;
   background:linear-gradient(#140528,#1c0636) padding-box,linear-gradient(90deg,#ff006e,#8338ec,#3a86ff,#06ffa5,#ffbe0b) border-box;
   box-shadow:0 0 20px rgba(131,56,236,.4);}
@@ -2003,6 +2064,7 @@ function openFriends(){
     tabEmailLogin.onclick=()=>{isPhoneLoginMode=false;isEmailLoginMode=true;tabPwdLogin.classList.remove('active');tabPhoneLogin.classList.remove('active');tabEmailLogin.classList.add('active');pwdLoginPanel.classList.add('hidden');phoneLoginPanel.classList.add('hidden');emailLoginPanel.classList.remove('hidden');};
     // 切换账号时清空本地旧数据
     function clearLocalUserData(){
+      try{ if(window.tpLogout) window.tpLogout(); }catch(e){}
       localStorage.removeItem('timerUser');
       localStorage.removeItem('userPoints');
       localStorage.removeItem('vipStatus');
@@ -5759,7 +5821,8 @@ function initVipFeatures(){
             <div class="set-panel hidden" data-set="account">
             <!-- 账号区域 -->
             <div id="loginArea">
-                <div class="section-title">👤 账号登录</div>
+                <div class="lgTitle">登录 / 注册</div>
+                <div class="lgSub">用计时器 Pro 的账号，官网、论坛、用户中心通用，登录后数据自动云同步</div>
                 <div class="tab-switch-row">
                     <button id="tabPwdLogin" class="active">密码登录</button>
                     <button id="tabPhoneLogin">手机登录</button>
@@ -5785,6 +5848,7 @@ function initVipFeatures(){
                         <button id="getEmailCodeBtn">获取验证码</button>
                     </div>
                 </div>
+                <label class="lgChk"><input type="checkbox" id="lgAuto"> 自动登录（下次打开不用再登录）</label>
                 <div class="btn-row">
                     <button id="submitBtn">登录</button>
                     <button id="switchModeBtn">切换注册</button>

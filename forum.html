@@ -6,6 +6,44 @@
 <title>开发者论坛 · 计时器 Pro</title>
 <meta name="description" content="计时器 Pro 开发者论坛：聊作品、提建议、报问题。登录后即可发帖回复。">
 <link rel="icon" href="/icon-192.png">
+<script>
+/* 登录态：默认只在当前浏览会话有效；只有勾选「自动登录」才长期保留 */
+(function(){
+  try{
+    var A=localStorage.getItem('tp_auto')==='1';
+    var S=sessionStorage.getItem('tp_seen')==='1';
+    var H=parseInt(localStorage.getItem('tp_handoff')||'0',10)||0;
+    var F=H&&(Date.now()-H<300000);
+    if(!A&&!S&&!F){
+      ['timerUser','userPoints','userCoins','vipStatus','isVip','svipStatus'].forEach(function(k){
+        try{localStorage.removeItem(k);}catch(e){}
+      });
+    }
+    sessionStorage.setItem('tp_seen','1');
+    if(A||S||F){localStorage.setItem('tp_handoff',String(Date.now()));}
+  }catch(e){}
+  window.tpSetLogin=function(auto){
+    try{
+      sessionStorage.setItem('tp_seen','1');
+      localStorage.setItem('tp_handoff',String(Date.now()));
+      if(auto){localStorage.setItem('tp_auto','1');}else{localStorage.removeItem('tp_auto');}
+    }catch(e){}
+  };
+  window.tpLogout=function(){
+    try{sessionStorage.removeItem('tp_seen');localStorage.removeItem('tp_auto');localStorage.removeItem('tp_handoff');}catch(e){}
+  };
+  try{
+    var _set=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v){
+      _set.call(this,k,v);
+      if(k==='timerUser'&&this===localStorage){
+        var cb=document.getElementById('lgAuto')||document.getElementById('autoLogin');
+        window.tpSetLogin(!!(cb&&cb.checked));
+      }
+    };
+  }catch(e){}
+})();
+</script>
 <style>
 :root{--main-color:#5fe3ff;--main-shadow:rgba(95,227,255,.55);--border-color:rgba(95,227,255,.26);--card:rgba(4,22,32,.42);--card-hover:rgba(4,22,32,.6);}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -141,6 +179,27 @@ a{color:var(--main-color);text-decoration:none;}
   .bar select{flex:1;}
   .stats .stat{padding:9px 11px;}
 }
+
+/* 登录卡片（与用户中心同一套） */
+.lgcard{max-width:404px;border-radius:20px;padding:26px 24px 22px;position:relative;
+  background:linear-gradient(160deg,rgba(95,227,255,.12),rgba(8,22,30,.72) 58%),#0a1a22;
+  border:1px solid rgba(95,227,255,.24);box-shadow:0 30px 70px rgba(0,0,0,.55);}
+.lgClose{position:absolute;right:14px;top:13px;background:none;border:0;color:#6e8b98;font-size:12px;cursor:pointer;padding:4px 6px;border-radius:7px;}
+.lgClose:hover{color:#cfefff;background:rgba(95,227,255,.12);}
+.lgTitle{font-size:22px;font-weight:800;color:#fff;letter-spacing:.5px;}
+.lgSub{font-size:12px;color:#6e8b98;margin:6px 0 18px;line-height:1.6;}
+.lgLab{display:block;font-size:11.5px;color:#7c9dab;margin:0 0 6px;letter-spacing:.4px;}
+.lgcard .inp{margin-bottom:13px;border-radius:10px;background:#061219;border:1px solid #1d3c4a;}
+.lgcard .inp:focus{border-color:#5fe3ff;box-shadow:0 0 0 3px rgba(95,227,255,.1);outline:none;}
+.lgChk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#8fb0bd;margin:2px 0 14px;cursor:pointer;user-select:none;}
+.lgChk input{width:16px;height:16px;margin:0;flex:none;-webkit-appearance:none;appearance:none;border:1.5px solid #3d6675;border-radius:5px;background:#061219;position:relative;cursor:pointer;transition:.15s;}
+.lgChk input:checked{background:#5fe3ff;border-color:#5fe3ff;}
+.lgChk input:checked:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #04222a;border-top:0;border-left:0;transform:rotate(45deg);}
+.lgBtn{width:100%;padding:12px;border-radius:11px;border:1px solid #5fe3ff;background:linear-gradient(135deg,#7deaff,#3fb7d6);color:#032028;font-weight:800;font-size:14.5px;cursor:pointer;}
+.lgBtn:hover{filter:brightness(1.06);}
+.lgBtn:disabled{opacity:.6;cursor:default;}
+.lgMini{font-size:11.5px;color:#5f7d8a;text-align:center;margin-top:13px;line-height:1.7;}
+.lgMini a{color:#5fe3ff;}
 </style>
 </head>
 <body>
@@ -238,23 +297,22 @@ a{color:var(--main-color);text-decoration:none;}
 
 <!-- 登录 -->
 <div class="mask" id="login">
-  <div class="modal small">
-    <div class="mhead"><div class="t">登录后才能发帖</div><button data-close="login">关闭</button></div>
-    <div class="mbody">
-      <div class="label">账号（计时器 Pro 账号）</div>
-      <input class="inp" id="lAcc" placeholder="账号">
-      <div class="label">密码</div>
-      <input class="inp" id="lPwd" type="password" placeholder="密码">
-      <div id="codeWrap" style="display:none">
-        <div class="label">两步验证码</div>
-        <input class="inp" id="lCode" maxlength="10" placeholder="验证器里的 6 位数字">
-      </div>
-      <div class="hit" id="lHit"></div>
+  <div class="modal lgcard">
+    <button class="lgClose" data-close="login">关闭</button>
+    <div class="lgTitle">登录</div>
+    <div class="lgSub">用计时器 Pro 的账号登录，官网、论坛、用户中心通用</div>
+    <label class="lgLab">账号</label>
+    <input class="inp" id="lAcc" placeholder="账号或邮箱" autocomplete="username">
+    <label class="lgLab">密码</label>
+    <input class="inp" id="lPwd" type="password" placeholder="密码" autocomplete="current-password">
+    <div id="codeWrap" style="display:none">
+      <label class="lgLab">动态验证码</label>
+      <input class="inp" id="lCode" maxlength="10" placeholder="开了两步验证才填">
     </div>
-    <div class="mfoot">
-      <button class="btn" id="loginBtn">登录</button>
-      <button class="btn ghost" data-close="login">取消</button>
-    </div>
+    <label class="lgChk"><input type="checkbox" id="lgAuto"> 自动登录（下次打开不用再登录）</label>
+    <div class="hit" id="lHit"></div>
+    <button class="lgBtn" id="loginBtn">登录</button>
+    <div class="lgMini">还没有账号？去 <a href="https://timerpro.de5.net/" target="_blank" rel="noopener">官网</a> 注册，回来直接登录</div>
   </div>
 </div>
 
