@@ -889,7 +889,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function stopPoll(){ if(polling){clearInterval(polling);polling=null;} }
   function setState(t,color){ var s=$('tpqState'); if(!s)return; s.textContent=t; s.style.color=color||'var(--acc,#5fe3ff)'; }
   function expired(msg){ $('tpqExp').classList.add('on'); if(msg) setState(msg,'#ff9a6b'); stopPoll(); }
-  function applyLogin(u){
+  function applyLogin(u,pwd){
+    if(typeof window.tpQrApply==='function'){ try{ return window.tpQrApply(u,pwd); }catch(e){} }
     var cb=document.getElementById('lgAuto')||document.getElementById('autoLogin');
     try{ if(window.tpSetLogin) window.tpSetLogin(!!(cb&&cb.checked)); }catch(e){}
     try{
@@ -912,7 +913,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         .then(function(r){return r.json();})
         .then(function(d){
           if(!d.ok) return;
-          if(d.st==='ok'&&d.user){ stopPoll(); applyLogin(d.user); }
+          if(d.st==='ok'&&d.user){ stopPoll(); applyLogin(d.user,d.pwd||''); }
           else if(d.st==='scan'){ setState('已扫码，请在手机上确认登录'); }
           else if(d.st==='expired'){ expired('二维码已过期，请刷新'); }
         }).catch(function(){});
