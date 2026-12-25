@@ -81,7 +81,17 @@ h1{font-size:22px;font-weight:800;letter-spacing:.4px;margin-bottom:6px;}
   function $(x){return document.getElementById(x);}
   function show(v){ ['viewLoad','viewForm','viewDone','viewExpire'].forEach(function(k){ $(k).classList.add('hide'); }); $(v).classList.remove('hide'); }
   if(!id){ show('viewExpire'); $('viewExpire').querySelector('h1').textContent='链接不完整'; return; }
-  function post(p,b){ return fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json();}); }
+  function postOnce(p,b){
+    return fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{}),cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+  }
+  function post(p,b,n){
+    n=n||3;
+    return postOnce(p,b).catch(function(e){
+      if(n<=1) throw e;
+      return new Promise(function(res){ setTimeout(res,700); }).then(function(){ return post(p,b,n-1); });
+    });
+  }
   var pre=''; try{ pre=localStorage.getItem('timerUser')||''; }catch(e){}
 
   post('/api/qr/state',{id:id}).then(function(d){
@@ -98,15 +108,15 @@ h1{font-size:22px;font-weight:800;letter-spacing:.4px;margin-bottom:6px;}
     var acc=$('acc').value.trim(), pwd=$('pwd').value, code=$('code').value.trim();
     var m=$('msg'); m.className='msg';
     if(!acc||!pwd){ m.textContent='账号和密码都要填'; return; }
-    $('okBtn').disabled=true; $('okBtn').textContent='确认中…';
+    $('okBtn').disabled=true; $('okBtn').textContent='确认中…'; m.textContent='';
     post('/api/qr/confirm',{id:id,account:acc,password:pwd,code:code}).then(function(d){
       if(d.ok){ show('viewDone'); return; }
       $('okBtn').disabled=false; $('okBtn').textContent='确认登录';
       if(d.needTotp){ $('codeField').classList.remove('hide'); $('code').focus(); m.textContent=d.msg||'请输入动态验证码'; return; }
       m.textContent=d.msg||'登录失败，请再试一次';
-    }).catch(function(){
-      $('okBtn').disabled=false; $('okBtn').textContent='确认登录';
-      m.textContent='网络不太好，请重试';
+    }).catch(function(e){
+      $('okBtn').disabled=false; $('okBtn').textContent='重试';
+      m.textContent='连不上服务器（'+(e&&e.message?e.message:'网络错误')+'），点「重试」再试一次';
     });
   };
 })();
