@@ -711,13 +711,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var cb=document.getElementById('lgAuto')||document.getElementById('autoLogin');
     try{ if(window.tpSetLogin) window.tpSetLogin(!!(cb&&cb.checked)); }catch(e){}
     try{
-      localStorage.setItem('timerUser',u.account);
-      if(typeof u.points!=='undefined') localStorage.setItem('userPoints',String(u.points));
-      if(typeof u.coins!=='undefined') localStorage.setItem('userCoins',String(u.coins));
+      var nu={account:u.account,password:pwd||'',avatar:u.avatar||'',phone:u.phone||'',email:u.email||'',
+        isVip:!!u.isVip,vipExpireTime:u.vipExpireTime||null,svip:!!u.svip,svipExpireTime:u.svipExpireTime||null,
+        svipLevel:u.svipLevel||0,points:u.points||0,coins:u.coins||0};
+      localStorage.setItem('timerUser',JSON.stringify(nu));
+      localStorage.setItem('userPoints',String(u.points||0));
+      localStorage.setItem('userCoins',String(u.coins||0));
       localStorage.setItem('isVip',u.isVip?'1':'0');
-      localStorage.setItem('vipStatus',u.isVip?(u.svip?'SVIP会员':'VIP会员'):'普通用户');
-      if(typeof u.svip!=='undefined') localStorage.setItem('svipStatus',u.svip?'1':'0');
-      if(u.vipExpireTime) localStorage.setItem('vipExpire',String(u.vipExpireTime));
+      localStorage.setItem('vipStatus',u.isVip?'1':'0');
+      localStorage.setItem('svipStatus',u.svip?'1':'0');
     }catch(e){}
     setState('登录成功，正在进入…','#4ee6a0');
     setTimeout(function(){ location.reload(); },700);
