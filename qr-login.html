@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a1a22">
+<title>扫码登录 · 计时器 Pro</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{--acc:#5fe3ff;--acc-rgb:95,227,255;--line:rgba(95,227,255,.28);}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang SC","Microsoft YaHei","微软雅黑",Arial,sans-serif;-webkit-tap-highlight-color:transparent;}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,rgba(var(--acc-rgb),.16),transparent 60%),linear-gradient(170deg,#061218,#04101a 60%,#030c12);color:#e8f6ff;display:flex;align-items:center;justify-content:center;padding:22px 16px 34px;}
+.card{width:100%;max-width:420px;background:linear-gradient(165deg,rgba(14,34,44,.96),rgba(7,20,27,.98));border:1px solid var(--line);border-radius:20px;padding:26px 20px 22px;box-shadow:0 26px 70px rgba(0,0,0,.55);}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--acc),rgba(var(--acc-rgb),.55));display:flex;align-items:center;justify-content:center;font-weight:900;color:#04222a;font-size:19px;}
+.bn{font-size:16px;font-weight:800;letter-spacing:.3px;}
+.bs{font-size:11.5px;color:#7d9aa7;margin-top:2px;}
+h1{font-size:22px;font-weight:800;letter-spacing:.4px;margin-bottom:6px;}
+.sub{font-size:13px;color:#8fb0bd;line-height:1.7;margin-bottom:18px;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:12.5px;color:#9db9c4;margin-bottom:6px;}
+.field input{width:100%;height:47px;border-radius:12px;border:1px solid #22414f;background:#08171e;color:#e8f6ff;font-size:16px;padding:0 14px;outline:none;transition:.2s;}
+.field input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.12);}
+.field input::placeholder{color:#557079;}
+.btn{width:100%;height:49px;border:none;border-radius:12px;background:linear-gradient(135deg,rgba(var(--acc-rgb),.75),var(--acc));color:#04222a;font-size:16px;font-weight:800;cursor:pointer;margin-top:6px;letter-spacing:.5px;}
+.btn:disabled{opacity:.55;}
+.msg{font-size:13px;line-height:1.6;margin-top:12px;min-height:18px;text-align:center;color:#ff9a6b;}
+.msg.ok{color:#4ee6a0;}
+.tip{font-size:11.5px;color:#5f7d8a;line-height:1.8;margin-top:16px;text-align:center;}
+.center{text-align:center;}
+.big{width:74px;height:74px;border-radius:50%;margin:6px auto 16px;display:flex;align-items:center;justify-content:center;font-size:38px;background:rgba(78,230,160,.12);border:1px solid rgba(78,230,160,.4);}
+.big.warn{background:rgba(255,120,90,.12);border-color:rgba(255,120,90,.4);}
+.hide{display:none;}
+.skeleton{height:47px;border-radius:12px;background:linear-gradient(90deg,#0b1c24,#12303c,#0b1c24);background-size:200% 100%;animation:sk 1.2s infinite;}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <div class="logo">T</div>
+    <div><div class="bn">计时器 Pro</div><div class="bs">手机确认登录</div></div>
+  </div>
+
+  <div id="viewLoad">
+    <h1>正在确认…</h1>
+    <div class="sub">正在读取二维码信息</div>
+    <div class="skeleton" style="margin-bottom:10px"></div>
+    <div class="skeleton"></div>
+  </div>
+
+  <div id="viewForm" class="hide">
+    <h1>确认登录</h1>
+    <div class="sub">在下面填一次账号密码，确认后电脑上会自动登录。账号和官网、论坛、用户中心通用。</div>
+    <div class="field"><label>账号</label><input id="acc" type="text" placeholder="账号或邮箱" autocomplete="username"></div>
+    <div class="field"><label>密码</label><input id="pwd" type="password" placeholder="密码" autocomplete="current-password"></div>
+    <div class="field hide" id="codeField"><label>动态验证码</label><input id="code" type="text" inputmode="numeric" placeholder="两步验证的 6 位数字"></div>
+    <button class="btn" id="okBtn">确认登录</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div id="viewDone" class="hide center">
+    <div class="big">✓</div>
+    <h1>电脑上已登录</h1>
+    <div class="sub">这个页面可以关掉了，回到电脑继续用就行。</div>
+  </div>
+
+  <div id="viewExpire" class="hide center">
+    <div class="big warn">!</div>
+    <h1>二维码失效了</h1>
+    <div class="sub">二维码只有 3 分钟有效期，回电脑上点「刷新二维码」再扫一次。</div>
+  </div>
+
+  <div class="tip">为安全起见，这里不会自动记住登录；电脑那边勾了「自动登录」才会长期保留。</div>
+</div>
+
+<script>
+(function(){
+  var API='https://timerapi.de5.net';
+  var id=(location.search.match(/[?&]id=([a-f0-9]{16})/)||[])[1]||'';
+  function $(x){return document.getElementById(x);}
+  function show(v){ ['viewLoad','viewForm','viewDone','viewExpire'].forEach(function(k){ $(k).classList.add('hide'); }); $(v).classList.remove('hide'); }
+  if(!id){ show('viewExpire'); $('viewExpire').querySelector('h1').textContent='链接不完整'; return; }
+  function post(p,b){ return fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json();}); }
+  var pre=''; try{ pre=localStorage.getItem('timerUser')||''; }catch(e){}
+
+  post('/api/qr/state',{id:id}).then(function(d){
+    if(!d.ok||d.st==='expired'){ show('viewExpire'); return; }
+    if(d.st==='ok'){ show('viewDone'); return; }
+    post('/api/qr/scan',{id:id}).then(function(r){
+      if(!r.ok){ show('viewExpire'); return; }
+      show('viewForm');
+      if(pre){ $('acc').value=pre; $('pwd').focus(); } else { $('acc').focus(); }
+    });
+  }).catch(function(){ show('viewExpire'); });
+
+  $('okBtn').onclick=function(){
+    var acc=$('acc').value.trim(), pwd=$('pwd').value, code=$('code').value.trim();
+    var m=$('msg'); m.className='msg';
+    if(!acc||!pwd){ m.textContent='账号和密码都要填'; return; }
+    $('okBtn').disabled=true; $('okBtn').textContent='确认中…';
+    post('/api/qr/confirm',{id:id,account:acc,password:pwd,code:code}).then(function(d){
+      if(d.ok){ show('viewDone'); return; }
+      $('okBtn').disabled=false; $('okBtn').textContent='确认登录';
+      if(d.needTotp){ $('codeField').classList.remove('hide'); $('code').focus(); m.textContent=d.msg||'请输入动态验证码'; return; }
+      m.textContent=d.msg||'登录失败，请再试一次';
+    }).catch(function(){
+      $('okBtn').disabled=false; $('okBtn').textContent='确认登录';
+      m.textContent='网络不太好，请重试';
+    });
+  };
+})();
+</script>
+</body>
+</html>
