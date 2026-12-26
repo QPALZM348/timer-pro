@@ -127,7 +127,7 @@ summary{cursor:pointer;font-size:13px;color:var(--acc);outline:none}
       <summary>接收端没接上？点这里看怎么装</summary>
       <ol>
         <li>准备：RTL-SDR 接收棒（RTL2832U + R820T2，100–200 元）+ 一台常开的电脑或树莓派。</li>
-        <li>把 <code>radio-monitor.py</code> 放到那台机器，装好 <code>rtl-sdr</code> 驱动和 Python 依赖：<code>pip install pyrtlsdr numpy requests</code>。</li>
+        <li>把 <a href="/radio-monitor.py" download>radio-monitor.py</a> 下载到那台机器，装好 <code>rtl-sdr</code> 驱动和 Python 依赖：<code>pip install pyrtlsdr numpy requests</code>。</li>
         <li>运行：<code>python radio-monitor.py --freq 433.500 --key 你的密钥</code>，频率改成你手台的频率。</li>
         <li>保持它一直在跑，这个页面就会自动变成实时状态。</li>
       </ol>
@@ -210,7 +210,7 @@ summary{cursor:pointer;font-size:13px;color:var(--acc);outline:none}
     if(key===lastLogsKey)return;
     lastLogsKey=key;
     var box=document.getElementById('logList');
-    if(!logs.length){box.innerHTML='<div class="empty">今天还没有人讲话</div>';return;}
+    if(!logs.length){box.innerHTML='<div class="empty">'+(online?'今天还没有人讲话':'接收端还没接入，下面有安装说明')+'</div>';return;}
     var max=Math.max.apply(null,logs.map(function(l){return l.dur||1;}));
     box.innerHTML=logs.slice(0,30).map(function(l){
       var w=Math.max(6,Math.round((l.dur||1)/max*100));
