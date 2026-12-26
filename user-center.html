@@ -668,6 +668,21 @@ aside .panel{margin-bottom:12px}
 .tpq-entry:hover{background:rgba(95,227,255,.16);}
 .tpq-or{display:flex;align-items:center;gap:10px;margin:12px 0 4px;color:#5f7d8a;font-size:11.5px;}
 .tpq-or:before,.tpq-or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1);}
+
+#tpsMask{position:fixed;inset:0;background:rgba(3,10,14,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:99999;padding:20px;}
+#tpsMask.on{display:flex;}
+.tps-close{position:absolute;right:14px;top:12px;background:none;border:none;color:#7c98a5;font-size:20px;cursor:pointer;padding:4px;}
+.tps-ttl{font-size:19px;font-weight:800;color:#fff;}
+.tps-sub{font-size:12.5px;color:#8fb0bd;margin:7px 0 14px;}
+.tps-view{position:relative;width:100%;aspect-ratio:1/1;max-height:min(58vh,360px);background:#04101a;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.tps-view video{width:100%;height:100%;object-fit:cover;display:block;}
+.tps-frame{position:absolute;width:62%;aspect-ratio:1/1;border-radius:14px;box-shadow:0 0 0 2000px rgba(4,16,26,.45);}
+.tps-frame:before,.tps-frame:after,.tps-frame span:before,.tps-frame span:after{content:"";position:absolute;width:26px;height:26px;border:3px solid var(--acc,#5fe3ff);}
+.tps-frame:before{left:-2px;top:-2px;border-right:none;border-bottom:none;border-radius:10px 0 0 0;}
+.tps-frame:after{right:-2px;top:-2px;border-left:none;border-bottom:none;border-radius:0 10px 0 0;}
+.tps-frame span:before{left:-2px;bottom:-2px;border-right:none;border-top:none;border-radius:0 0 0 10px;}
+.tps-frame span:after{right:-2px;bottom:-2px;border-left:none;border-top:none;border-radius:0 0 10px 0;}
+.tps-tip{font-size:12.5px;color:#7fb9cc;text-align:center;margin-top:12px;line-height:1.7;}
 .tpq-mini{background:rgba(95,227,255,.1);border:1px solid rgba(95,227,255,.3);color:var(--acc,#5fe3ff);border-radius:8px;padding:5px 12px;font-size:12.5px;cursor:pointer;margin:2px 0 10px;}
 </style>
 <div id="tpqMask">
@@ -680,6 +695,7 @@ aside .panel{margin-bottom:12px}
     <div class="tpq-tip">扫不了？<a id="tpqCopy">复制链接</a>，用手机浏览器打开也一样</div>
   </div>
 </div>
+<div id="tpsMask"><div class="tpq-card"><button class="tps-close" id="tpsClose" aria-label="关闭">×</button><div class="tps-ttl">扫一扫</div><div class="tps-sub">把电脑上的登录二维码放进框里，自动识别</div><div class="tps-view"><video id="tpsVideo" playsinline muted></video><div class="tps-frame"><span></span></div></div><div class="tps-tip" id="tpsTip">正在打开摄像头…</div></div></div>
 <script>
 /**
  * Minified by jsDelivr using Terser v5.37.0.
@@ -771,6 +787,96 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $('tpqRefresh').onclick=create;
     m.addEventListener('click',function(e){ if(e.target===m) window.tpQrClose(); });
     document.addEventListener('keydown',function(e){ if(e.key==='Escape') window.tpQrClose(); });
+  });
+})();
+
+(function(){
+  var stream=null, loop=null, det=null, busy=false;
+  function $(id){return document.getElementById(id);}
+  function tip(t,c){var e=$('tpsTip'); if(!e)return; e.textContent=t; e.style.color=c||'#7fb9cc';}
+  function stopScan(){
+    if(loop){clearInterval(loop);loop=null;}
+    if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){} stream=null;}
+    var v=$('tpsVideo'); if(v) v.srcObject=null;
+  }
+  function handleRaw(raw){
+    var m=String(raw||'').match(/qr-login\.html\?id=([a-f0-9]{16})/);
+    if(m){ tip('识别成功，正在打开确认页…','#4ee6a0'); stopScan(); location.href='/qr-login.html?id='+m[1]; }
+    else { tip('这不是计时器 Pro 的登录码，换一个试试','#ff9a6b'); }
+  }
+  function loadJsQR(cb){
+    if(window.jsQR) return cb(true);
+    var s=document.createElement('script');
+    s.src='jsqr.js';
+    s.onload=function(){ cb(!!window.jsQR); };
+    s.onerror=function(){ cb(false); };
+    document.head.appendChild(s);
+  }
+  window.tpScanClose=function(){ $('tpsMask').classList.remove('on'); stopScan(); };
+  window.tpScanOpen=function(){
+    $('tpsMask').classList.add('on');
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ tip('这个浏览器不支持网页调摄像头，用手机自带相机或微信「扫一扫」扫电脑上的二维码就行','#ff9a6b'); return; }
+    tip('正在打开摄像头…');
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(s){
+      stream=s;
+      var v=$('tpsVideo'); v.srcObject=s; v.play().catch(function(){});
+      if(typeof window.BarcodeDetector!=='undefined'){
+        det=new window.BarcodeDetector({formats:['qr_code']});
+        tip('对准二维码，识别后会自动跳到确认页');
+        loop=setInterval(function(){
+          if(busy||!det||!v||v.readyState<2) return;
+          busy=true;
+          det.detect(v).then(function(codes){
+            busy=false;
+            if(!codes||!codes.length) return;
+            handleRaw(codes[0].rawValue||'');
+          }).catch(function(){ busy=false; });
+        },400);
+        return;
+      }
+      // 不支持 BarcodeDetector 的浏览器：按需加载 jsQR 自己解
+      tip('正在准备识别…');
+      loadJsQR(function(ok){
+        if(!ok){ tip('这个浏览器没法网页扫码，请用手机自带相机或微信「扫一扫」扫电脑上的码','#ff9a6b'); return; }
+        var cv=document.createElement('canvas'), cx=cv.getContext('2d');
+        tip('对准二维码，识别后会自动跳到确认页');
+        loop=setInterval(function(){
+          if(!v||v.readyState<2||!window.jsQR) return;
+          var w=Math.min(320,v.videoWidth||320), h=Math.min(320,v.videoHeight||320);
+          cv.width=w; cv.height=h;
+          cx.drawImage(v,0,0,w,h);
+          var img;
+          try{ img=cx.getImageData(0,0,w,h); }catch(e){ return; }
+          var code=null;
+          try{ code=window.jsQR(img.data,w,h); }catch(e){ return; }
+          if(code&&code.data) handleRaw(code.data);
+        },450);
+      });
+      det=new window.BarcodeDetector({formats:['qr_code']});
+      tip('对准二维码，识别后会自动跳到确认页');
+      loop=setInterval(function(){
+        if(busy||!det||!v||v.readyState<2) return;
+        busy=true;
+        det.detect(v).then(function(codes){
+          busy=false;
+          if(!codes||!codes.length) return;
+          var raw=codes[0].rawValue||'';
+          var m=raw.match(/qr-login\.html\?id=([a-f0-9]{16})/);
+          if(m){ tip('识别成功，正在打开确认页…','#4ee6a0'); stopScan(); location.href='/qr-login.html?id='+m[1]; }
+          else { tip('这不是计时器 Pro 的登录码，换一个试试','#ff9a6b'); }
+        }).catch(function(){ busy=false; });
+      },400);
+    }).catch(function(e){
+      var m=String(e&&e.name||'');
+      if(m==='NotAllowedError') tip('没给摄像头权限。用手机自带相机或微信「扫一扫」扫电脑上的二维码也可以','#ff9a6b');
+      else if(m==='NotFoundError') tip('这台设备没找到摄像头，用手机扫电脑上的码就行','#ff9a6b');
+      else tip('摄像头打不开（'+m+'），用手机相机扫码也行','#ff9a6b');
+    });
+  };
+  document.addEventListener('DOMContentLoaded',function(){
+    var m=$('tpsMask'); if(!m) return;
+    $('tpsClose').onclick=window.tpScanClose;
+    m.addEventListener('click',function(e){ if(e.target===m) window.tpScanClose(); });
   });
 })();
 </script>
